@@ -34,18 +34,30 @@ Configured via [`api/_lib/intakeMailer.ts`](../api/_lib/intakeMailer.ts):
 
 ---
 
-## 3. Subject Tagging, Headers & Inbox Organization
+## 3. Subject Tagging, 5-Category Segmentation & Inbox Rules
 
-Every delivered email includes standardized subject prefixes, HTML summary tables, `Reply-To` pointing to the visitor's email, and informational headers (`X-APR-Type`, `X-APR-Ref`, `X-APR-Jurisdictions`, `X-APR-Services` / `X-APR-Role`):
+Every delivered email includes standardized subject prefixes, HTML summary tables, `Reply-To` pointing to the visitor's email, informational headers (`X-APR-Type`, `X-APR-Category`, `X-APR-Ref`, `X-APR-Jurisdictions`, `X-APR-Services` / `X-APR-Role`), and one or more of the **5 team segment tags**:
+
+| Segment Tag | Mapped Requirement Services (`requirements.html`) | General Enquiry Keywords (`contact.html`) |
+| :--- | :--- | :--- |
+| **`[Auditing]`** | `APR audit and reporting` | `audit`, `auditing` |
+| **`[Accounting]`** | `Tax filing`, `Local VAT filing` | `accounting`, `accounts`, `tax`, `vat`, `gst`, `bookkeeping` |
+| **`[Secretarial]`** | `Secretarial services`, `Directorship services` | `secretarial`, `director`, `directorship`, `roc`, `filing`, `compliance` |
+| **`[Advisory]`** | `Advisory`, `Valuation` | `advisory`, `valuation`, `fema`, `rbi`, `odi` |
+| **`[Others]`** | `Other` (or default fallback) | Any message not matching the categories above |
 
 - **Requirement Subject Format:**  
-  `[APR-REQ] [Singapore, UAE] [APR Audit] Acme India Pvt Ltd (APR-2026-R4K9M)`
+  `[APR-REQ] [Auditing] [Accounting] [Singapore, UAE] Acme India Pvt Ltd (APR-2026-R4K9M)`
 - **Enquiry Subject Format:**  
-  `[APR-ENQ] [Audit Firm] [UK] Rahul Sharma — Global Audit LLP (APR-2026-E7B2X)`
+  `[APR-ENQ] [Advisory] [Audit Firm] [UK] Rahul Sharma — Global Audit LLP (APR-2026-E7B2X)`
 
 ### Recommended GoDaddy Webmail Filter Rules
-- Subject contains `[APR-REQ]` -> Move to folder **`01 - New Requirements`**
-- Subject contains `[APR-ENQ]` -> Move to folder **`02 - General Enquiries`**
+Create one rule per folder matching **Subject contains**:
+- `[Auditing]` → **`Auditing`**
+- `[Accounting]` → **`Accounting`**
+- `[Secretarial]` → **`Secretarial`**
+- `[Advisory]` → **`Advisory`**
+- `[Others]` → **`Others`**
 
 ---
 

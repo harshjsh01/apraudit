@@ -2,10 +2,11 @@ import { metric } from '@vercel/functions';
 import {
   buildHtmlEmailLayout,
   createReferenceId,
-  formatServiceTag,
+  formatCategoryBrackets,
   formatTagGroup,
   formatTimestampIST,
   isValidEmail,
+  resolveServiceCategories,
   sanitizeList,
   sanitizeMultiline,
   sanitizeSingleLine,
@@ -61,14 +62,16 @@ export async function POST(request: Request): Promise<Response> {
     const referenceId = createReferenceId('requirement');
     const submittedAt = formatTimestampIST();
     const countryLabel = formatTagGroup(jurisdictions, 2);
-    const serviceLabel = formatServiceTag(services);
+    const categories = resolveServiceCategories(services);
+    const categoryTags = formatCategoryBrackets(categories);
     const subject = sanitizeSingleLine(
-      `[APR-REQ] [${countryLabel}] [${serviceLabel}] ${company} (${referenceId})`,
+      `[APR-REQ] ${categoryTags} [${countryLabel}] ${company} (${referenceId})`,
       220
     );
 
     const text =
       `APR AUDIT — NEW REQUIREMENT INTAKE (${referenceId})\n` +
+      `Categories: ${categories.join(', ')}\n` +
       `Received: ${submittedAt}\n\n` +
       `REQUIREMENT\n` +
       `Services: ${services.join(', ')}\n` +
@@ -86,12 +89,13 @@ export async function POST(request: Request): Promise<Response> {
       `Email (Reply-To): ${email}`;
 
     const html = buildHtmlEmailLayout({
-      badge: 'New Requirement Intake',
+      badge: `New Requirement — ${categories.join(' · ')}`,
       title: `${company} — ${countryLabel}`,
       referenceId,
       submittedAt,
-      tags: [...services, ...jurisdictions],
+      tags: [...categories, ...services, ...jurisdictions],
       rows: [
+        { label: 'Inbox Categories', value: categories.join(', ') },
         { label: 'Services Needed', value: services.join(', ') },
         { label: 'Jurisdictions', value: jurisdictions.join(', ') },
         { label: 'Foreign Entity Name(s)', value: entity },
@@ -117,6 +121,7 @@ export async function POST(request: Request): Promise<Response> {
       html,
       headers: {
         'X-APR-Type': 'requirement',
+        'X-APR-Category': categories.join(', '),
         'X-APR-Ref': referenceId,
         'X-APR-Jurisdictions': sanitizeSingleLine(jurisdictions.join(', '), 200),
         'X-APR-Services': sanitizeSingleLine(services.join(', '), 200),

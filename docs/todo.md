@@ -8,7 +8,7 @@
 - [ ] Obtain legal entity name and registration details from the client and replace `[Legal entity name and registration details to be inserted here]` across all 6 HTML files in `src/pages/`.
 - [ ] Confirm `2 Working Days` target response SLA copy and whether street address/phone details should remain omitted.
 - [ ] Add `SMTP_PASS` (GoDaddy email password / App Password for `contact@apraudit.in`, or `RESEND_API_KEY`) in **Vercel → Settings → Environment Variables** (`Production` + `Preview`) so `/api/submit-requirement` and `/api/submit-enquiry` deliver live emails automatically.
-- [ ] Add GoDaddy Webmail inbox rules filtering `[APR-REQ]` → **`01 - New Requirements`** and `[APR-ENQ]` → **`02 - General Enquiries`**.
+- [ ] Add GoDaddy Webmail inbox rules filtering `[Auditing]`, `[Accounting]`, `[Secretarial]`, `[Advisory]`, and `[Others]` into matching team folders.
 
 ## Completed Infrastructure & Engineering Milestones
 - [x] Provisioned Vercel Vite deployment (`https://apraudit.in/` + `www.apraudit.in`) with valid SSL and custom domains verified.

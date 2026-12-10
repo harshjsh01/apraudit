@@ -18,16 +18,55 @@ export interface IntakeDeliveryResult {
   readonly error?: string;
 }
 
-const SERVICE_SHORT_LABELS: Readonly<Record<string, string>> = {
-  'APR audit and reporting': 'APR Audit',
-  'Tax filing': 'Tax Filing',
-  Valuation: 'Valuation',
-  'Local VAT filing': 'VAT',
+export type MailSegmentCategory =
+  | 'Auditing'
+  | 'Accounting'
+  | 'Secretarial'
+  | 'Advisory'
+  | 'Others';
+
+const SERVICE_TO_CATEGORY: Readonly<Record<string, MailSegmentCategory>> = {
+  'APR audit and reporting': 'Auditing',
+  'Tax filing': 'Accounting',
+  'Local VAT filing': 'Accounting',
   'Secretarial services': 'Secretarial',
-  'Directorship services': 'Directorship',
+  'Directorship services': 'Secretarial',
+  Valuation: 'Advisory',
   Advisory: 'Advisory',
-  Other: 'Other',
+  Other: 'Others',
 };
+
+const SEGMENT_ORDER: readonly MailSegmentCategory[] = [
+  'Auditing',
+  'Accounting',
+  'Secretarial',
+  'Advisory',
+  'Others',
+];
+
+export function resolveServiceCategories(services: readonly string[]): MailSegmentCategory[] {
+  const matched = new Set<MailSegmentCategory>();
+  for (const svc of services) {
+    matched.add(SERVICE_TO_CATEGORY[svc] ?? 'Others');
+  }
+  if (!matched.size) return ['Others'];
+  return SEGMENT_ORDER.filter((cat) => matched.has(cat));
+}
+
+export function resolveEnquiryCategories(text: string): MailSegmentCategory[] {
+  const lower = text.toLowerCase();
+  const matched = new Set<MailSegmentCategory>();
+  if (/\baudit(?:ing)?\b/.test(lower)) matched.add('Auditing');
+  if (/\b(?:account(?:ing|s)?|tax|vat|gst|bookkeeping)\b/.test(lower)) matched.add('Accounting');
+  if (/\b(?:secretarial|director(?:ship)?|roc|filing|compliance)\b/.test(lower)) matched.add('Secretarial');
+  if (/\b(?:advisory|valuation|structur|fema|rbi|odi)\b/.test(lower)) matched.add('Advisory');
+  if (!matched.size) return ['Others'];
+  return SEGMENT_ORDER.filter((cat) => matched.has(cat));
+}
+
+export function formatCategoryBrackets(categories: readonly MailSegmentCategory[]): string {
+  return categories.map((c) => `[${c}]`).join(' ');
+}
 
 export function createReferenceId(kind: 'requirement' | 'enquiry'): string {
   const year = new Date().getUTCFullYear();
@@ -61,12 +100,6 @@ export function formatTagGroup(items: readonly string[], limit = 2): string {
   if (!items.length) return 'Unspecified';
   if (items.length <= limit) return items.join(', ');
   return `${items.slice(0, limit).join(', ')} +${items.length - limit}`;
-}
-
-export function formatServiceTag(services: readonly string[]): string {
-  if (!services.length) return 'General';
-  const primary = SERVICE_SHORT_LABELS[services[0]] || services[0];
-  return services.length === 1 ? primary : `${primary} +${services.length - 1}`;
 }
 
 export function escapeHtml(text: string): string {
@@ -154,7 +187,7 @@ export function buildHtmlEmailLayout(params: {
       <tr>
         <td style="padding:0 24px 22px;">
           <div style="padding:12px 14px;background:#f7eedc;border-left:3px solid #b9812a;border-radius:4px;font-size:12px;line-height:1.5;color:#4a3a1b;">
-            <strong>Team Inbox Tip:</strong> Clicking <strong>Reply</strong> responds directly to the client. You can filter incoming messages automatically in GoDaddy Webmail using the subject tag (<code>[APR-REQ]</code> / <code>[APR-ENQ]</code>) or country name.
+            <strong>Team Inbox Tip:</strong> Clicking <strong>Reply</strong> responds directly to the client. Filter incoming emails automatically in GoDaddy Webmail using the category tags (<code>[Auditing]</code>, <code>[Accounting]</code>, <code>[Secretarial]</code>, <code>[Advisory]</code>, <code>[Others]</code>) or country name.
           </div>
         </td>
       </tr>

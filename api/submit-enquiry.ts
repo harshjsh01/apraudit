@@ -2,8 +2,10 @@ import { metric } from '@vercel/functions';
 import {
   buildHtmlEmailLayout,
   createReferenceId,
+  formatCategoryBrackets,
   formatTimestampIST,
   isValidEmail,
+  resolveEnquiryCategories,
   sanitizeMultiline,
   sanitizeSingleLine,
   sendIntakeEmail,
@@ -51,15 +53,18 @@ export async function POST(request: Request): Promise<Response> {
       : role.toLowerCase().includes('corporate')
         ? 'Corporate'
         : 'Enquiry';
+    const categories = resolveEnquiryCategories(`${msg} ${role}`);
+    const categoryTags = formatCategoryBrackets(categories);
     const countryPart = country ? ` [${country}]` : '';
     const senderPart = org ? `${name} — ${org}` : name;
     const subject = sanitizeSingleLine(
-      `[APR-ENQ] [${roleTag}]${countryPart} ${senderPart} (${referenceId})`,
+      `[APR-ENQ] ${categoryTags} [${roleTag}]${countryPart} ${senderPart} (${referenceId})`,
       220
     );
 
     const text =
       `APR AUDIT — NEW GENERAL ENQUIRY (${referenceId})\n` +
+      `Categories: ${categories.join(', ')}\n` +
       `Received: ${submittedAt}\n\n` +
       `Name: ${name}\n` +
       `Organisation: ${org || 'Not provided'}\n` +
@@ -69,12 +74,13 @@ export async function POST(request: Request): Promise<Response> {
       `Message:\n${msg || 'Not provided'}`;
 
     const html = buildHtmlEmailLayout({
-      badge: 'New General Enquiry',
+      badge: `New General Enquiry — ${categories.join(' · ')}`,
       title: org ? `${name} (${org})` : name,
       referenceId,
       submittedAt,
-      tags: [roleTag, ...(country ? [country] : [])],
+      tags: [...categories, roleTag, ...(country ? [country] : [])],
       rows: [
+        { label: 'Inbox Categories', value: categories.join(', ') },
         { label: 'Name', value: name },
         { label: 'Organisation', value: org },
         { label: 'Enquiry Type', value: role },
@@ -94,6 +100,7 @@ export async function POST(request: Request): Promise<Response> {
       html,
       headers: {
         'X-APR-Type': 'enquiry',
+        'X-APR-Category': categories.join(', '),
         'X-APR-Ref': referenceId,
         'X-APR-Role': roleTag,
         ...(country ? { 'X-APR-Jurisdictions': country } : {}),
