@@ -17,18 +17,18 @@ This document tracks unresolved placeholders, UX limitations, and technical debt
 
 ## 2. UX & Form Delivery Limitations
 
-- [ ] **Dependence on Visitor's Local Mail Client (`mailto:`)**
-  - **Locations:** `index.html` (`#enquiry` submit handler) and `requirements.html` (`#req` submit handler)
-  - **Details:** Submitting either form triggers `window.location.href = 'mailto:contact@apraudit.in?...'`. Visitors using browser-only webmail without a configured OS mail handler (or on locked-down corporate machines) may see no feedback or fail to send the email.
-  - **Planned Resolution (Phase 2):** Add a backend API / serverless form endpoint with direct SMTP/API delivery and an in-page success/confirmation state, keeping `mailto:` only as a fallback link.
+- [x] **Dependence on Visitor's Local Mail Client (`mailto:`) — Partially Mitigated**
+  - **Locations:** `app.js` (`showDraftStatus` in `#enquiry` and `#req`)
+  - **Details:** Submitting either form opens `mailto:contact@apraudit.in?...`, and now also displays an in-page `.draft-status` panel with a **Copy email draft** clipboard button and direct retry link so visitors without a configured desktop mail app can send easily via webmail.
+  - **Planned Resolution (Phase 2):** Add a backend API / serverless form endpoint with direct server-side email delivery.
 
-- [ ] **Native `alert()` Validation Popups**
-  - **Locations:** `index.html` (line 417) and `requirements.html` (lines 245, 250, 255)
-  - **Details:** Form validation errors currently use blocking browser `alert(...)` dialogs instead of accessible inline field error messages / ARIA live regions.
+- [x] **Native `alert()` Validation Popups**
+  - **Locations:** `app.js`, `index.html`, `requirements.html`
+  - **Status:** *(Resolved: Replaced blocking `alert()` calls with accessible inline `.error-msg` fields, `aria-invalid`, `aria-describedby`, and a polite live announcer.)*
 
-- [ ] **Mobile Header Hides Section Navigation Links**
-  - **Location:** `style.css` (`@media(max-width:760px){nav a:not(.cta){display:none}}`)
-  - **Details:** On viewports `<= 760px`, only the brand link and `Submit requirement` CTA remain visible (`About`, `Platform`, `Countries`, `Services`, `FAQ` are hidden). Acceptable for minimal Phase 1 MVP, but a lightweight mobile menu toggle could improve mobile navigation later.
+- [x] **Mobile Header Hides Section Navigation Links**
+  - **Locations:** `style.css`, `app.js`, `index.html`, `requirements.html`
+  - **Status:** *(Resolved: Replaced fixed-breakpoint link hiding with a single semantic `<nav>` that collapses cleanly into an anchored native `popover="auto"` menu button whenever links no longer fit inline.)*
 
 ---
 
@@ -38,9 +38,9 @@ This document tracks unresolved placeholders, UX limitations, and technical debt
   - **Locations:** `index.html` and `requirements.html`
   - **Details:** Navigation markup, footer markup, dynamic year script, and the 27-country list exist in multiple places (`#jurisdictions` chips, `<datalist id="countries">`, and `requirements.html` checkboxes). Any update must be applied to all occurrences until a shared template/build step is introduced.
 
-- [ ] **Inline `<script>` and Inline `style="..."` Attributes**
-  - **Locations:** `index.html` and `requirements.html`
-  - **Details:** Inline scripts prevent enforcing a strict script-src CSP without `'unsafe-inline'` or hashes/nonces; a few layout tweaks also use inline `style="..."` attributes (e.g., `margin-top:34px`, `max-width:820px`).
+- [x] **Inline `<script>` Blocks**
+  - **Locations:** `app.js`, `index.html`, `requirements.html`
+  - **Status:** *(Resolved: Extracted all JavaScript into external deferred `app.js` to support strict CSP headers; remaining inline `style="..."` layout tweaks are minimal.)*
 
 - [x] **`requirements.html` `og:url` Points to Root Instead of `/requirements.html`**
   - **Location:** `requirements.html` (`<meta property="og:url" content="https://apraudit.in/requirements.html" />`)

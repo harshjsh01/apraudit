@@ -17,29 +17,59 @@
     />
     <meta property="og:url" content="https://apraudit.in/requirements.html" />
     <meta property="og:type" content="website" />
-    <meta name="theme-color" content="#0f2a43" />
+    <meta name="theme-color" content="#0a1f33" />
     <link rel="stylesheet" href="style.css" />
+    <script src="app.js" defer></script>
   </head>
   <body>
-    <header>
-      <div class="wrap nav">
-        <a class="brand" href="index.html">APR<span>.</span>Audit</a>
-        <nav aria-label="Main">
-          <a href="index.html#about">About</a>
-          <a href="index.html#platform">Platform</a>
-          <a href="index.html#jurisdictions">Countries</a>
-          <a href="index.html#services">Services</a>
-          <a href="index.html#faq">FAQ</a>
-          <a class="cta" href="requirements.html">Submit requirement</a>
+    <div class="scroll-progress" aria-hidden="true"></div>
+
+    <header class="site-header">
+      <div class="wrap header-inner">
+        <a class="brand" href="index.html">
+          <span class="brand-mark" aria-hidden="true">APR</span>
+          <span>APR<span class="dot">.</span>Audit</span>
+        </a>
+
+        <nav class="site-nav" aria-label="Primary">
+          <button
+            class="menu-button"
+            type="button"
+            popovertarget="site-menu"
+            popovertargetaction="toggle"
+            aria-controls="site-menu"
+          >
+            <svg width="18" height="18" viewBox="0 0 24 24" fill="none" aria-hidden="true">
+              <path
+                d="M4 7h16M4 12h16M4 17h16"
+                stroke="currentColor"
+                stroke-width="2"
+                stroke-linecap="round"
+              />
+            </svg>
+            <span>Menu</span>
+          </button>
+
+          <ul id="site-menu" class="site-menu" popover="auto">
+            <li><a href="index.html#about">About</a></li>
+            <li><a href="index.html#platform">Platform</a></li>
+            <li><a href="index.html#jurisdictions">Countries</a></li>
+            <li><a href="index.html#services">Services</a></li>
+            <li><a href="index.html#faq">FAQ</a></li>
+            <li><a href="index.html#contact">Contact</a></li>
+            <li>
+              <a class="cta" href="requirements.html" aria-current="page">Submit requirement</a>
+            </li>
+          </ul>
         </nav>
       </div>
     </header>
 
     <main id="top">
       <section>
-        <div class="wrap req">
+        <div class="wrap">
           <div class="eyebrow">Requirement form</div>
-          <h1 style="font-size: clamp(1.9rem, 4vw, 2.6rem)">
+          <h1 style="font-size: clamp(1.9rem, 4vw, 2.65rem)">
             Tell us what your overseas entity needs.
           </h1>
           <p class="lead">
@@ -47,153 +77,234 @@
             back with a suitable audit or advisory firm and next steps.
           </p>
 
-          <form id="req" novalidate style="margin-top: 30px">
-            <fieldset>
-              <legend>Services needed</legend>
-              <div class="checks">
-                <label>
-                  <input type="checkbox" name="svc" value="APR audit and reporting" />
-                  APR audit and reporting
+          <div class="req-shell" style="margin-top: 32px">
+            <form id="req" novalidate>
+              <fieldset id="svc-fieldset">
+                <legend>Services needed</legend>
+                <div class="checks">
+                  <label>
+                    <input type="checkbox" name="svc" value="APR audit and reporting" />
+                    APR audit and reporting
+                  </label>
+                  <label>
+                    <input type="checkbox" name="svc" value="Tax filing" />
+                    Tax filing
+                  </label>
+                  <label>
+                    <input type="checkbox" name="svc" value="Valuation" />
+                    Valuation
+                  </label>
+                  <label>
+                    <input type="checkbox" name="svc" value="Local VAT filing" />
+                    Local VAT filing
+                  </label>
+                  <label>
+                    <input type="checkbox" name="svc" value="Secretarial services" />
+                    Secretarial services
+                  </label>
+                  <label>
+                    <input type="checkbox" name="svc" value="Directorship services" />
+                    Directorship services
+                  </label>
+                  <label>
+                    <input type="checkbox" name="svc" value="Advisory" />
+                    Advisory
+                  </label>
+                  <label>
+                    <input type="checkbox" name="svc" value="Other" />
+                    Other
+                  </label>
+                </div>
+                <span id="svc-error" class="error-msg" style="margin-top: 4px">
+                  Please choose at least one service.
+                </span>
+              </fieldset>
+
+              <fieldset id="jur-fieldset">
+                <legend>Jurisdictions</legend>
+                <div class="field" style="margin-bottom: 12px">
+                  <label for="req-jur-search" class="visually-hidden">Filter jurisdictions</label>
+                  <input
+                    id="req-jur-search"
+                    type="search"
+                    placeholder="Quick filter countries (e.g. Singapore, UK, UAE)"
+                  />
+                </div>
+                <div class="checks" id="jur-checks">
+                  <label><input type="checkbox" name="jur" value="Australia" /> Australia</label>
+                  <label><input type="checkbox" name="jur" value="Belgium" /> Belgium</label>
+                  <label><input type="checkbox" name="jur" value="Brazil" /> Brazil</label>
+                  <label><input type="checkbox" name="jur" value="Canada" /> Canada</label>
+                  <label><input type="checkbox" name="jur" value="China" /> China</label>
+                  <label><input type="checkbox" name="jur" value="France" /> France</label>
+                  <label><input type="checkbox" name="jur" value="Germany" /> Germany</label>
+                  <label><input type="checkbox" name="jur" value="Hong Kong" /> Hong Kong</label>
+                  <label><input type="checkbox" name="jur" value="Indonesia" /> Indonesia</label>
+                  <label><input type="checkbox" name="jur" value="Ireland" /> Ireland</label>
+                  <label><input type="checkbox" name="jur" value="Korea" /> Korea</label>
+                  <label><input type="checkbox" name="jur" value="Malaysia" /> Malaysia</label>
+                  <label><input type="checkbox" name="jur" value="Mauritius" /> Mauritius</label>
+                  <label><input type="checkbox" name="jur" value="Netherlands" /> Netherlands</label>
+                  <label><input type="checkbox" name="jur" value="New Zealand" /> New Zealand</label>
+                  <label><input type="checkbox" name="jur" value="Norway" /> Norway</label>
+                  <label><input type="checkbox" name="jur" value="Philippines" /> Philippines</label>
+                  <label><input type="checkbox" name="jur" value="Saudi Arabia" /> Saudi Arabia</label>
+                  <label><input type="checkbox" name="jur" value="Singapore" /> Singapore</label>
+                  <label><input type="checkbox" name="jur" value="Spain" /> Spain</label>
+                  <label><input type="checkbox" name="jur" value="Sri Lanka" /> Sri Lanka</label>
+                  <label><input type="checkbox" name="jur" value="Sweden" /> Sweden</label>
+                  <label><input type="checkbox" name="jur" value="Switzerland" /> Switzerland</label>
+                  <label><input type="checkbox" name="jur" value="UAE" /> UAE</label>
+                  <label><input type="checkbox" name="jur" value="UK" /> UK</label>
+                  <label><input type="checkbox" name="jur" value="USA" /> USA</label>
+                  <label><input type="checkbox" name="jur" value="Vietnam" /> Vietnam</label>
+                  <label><input type="checkbox" name="jur" value="Other" /> Other</label>
+                </div>
+                <span id="jur-error" class="error-msg" style="margin-top: 4px">
+                  Please choose at least one jurisdiction.
+                </span>
+              </fieldset>
+
+              <div class="row">
+                <div class="field">
+                  <label for="entity">Foreign entity name(s)</label>
+                  <input id="entity" name="entity" />
+                </div>
+                <div class="field">
+                  <label for="fye">Financial year end of the foreign entity</label>
+                  <input id="fye" name="fye" placeholder="e.g. 31 March 2026" />
+                </div>
+              </div>
+
+              <div class="row">
+                <div class="field">
+                  <label for="due">Deadline or target date</label>
+                  <input id="due" name="due" placeholder="e.g. 31 December 2026" />
+                </div>
+                <div class="field">
+                  <label for="n">Number of foreign entities</label>
+                  <input id="n" name="n" inputmode="numeric" />
+                </div>
+              </div>
+
+              <div class="field">
+                <label for="detail">Your requirement in detail</label>
+                <textarea
+                  id="detail"
+                  name="detail"
+                  placeholder="Nature of business, size, scope of work, any special requirements"
+                ></textarea>
+              </div>
+
+              <h3 style="margin-top: 10px">Your details</h3>
+
+              <div class="row">
+                <div class="field">
+                  <label for="company">Indian company or investor</label>
+                  <input
+                    id="company"
+                    name="company"
+                    autocomplete="organization"
+                    required
+                    data-error="company-error"
+                  />
+                  <span id="company-error" class="error-msg">
+                    Please enter the Indian company or investor name.
+                  </span>
+                </div>
+                <div class="field">
+                  <label for="cname">Contact person</label>
+                  <input
+                    id="cname"
+                    name="cname"
+                    autocomplete="name"
+                    required
+                    data-error="cname-error"
+                  />
+                  <span id="cname-error" class="error-msg">
+                    Please enter the contact person's name.
+                  </span>
+                </div>
+              </div>
+
+              <div class="row">
+                <div class="field">
+                  <label for="desig">Designation</label>
+                  <input id="desig" name="desig" autocomplete="organization-title" />
+                </div>
+                <div class="field">
+                  <label for="phone">Phone or WhatsApp</label>
+                  <input id="phone" name="phone" type="tel" autocomplete="tel" />
+                </div>
+              </div>
+
+              <div class="field">
+                <label for="email">Email</label>
+                <input
+                  id="email"
+                  name="email"
+                  type="email"
+                  autocomplete="email"
+                  required
+                  data-error="req-email-error"
+                />
+                <span id="req-email-error" class="error-msg">
+                  Please enter a valid email address.
+                </span>
+              </div>
+
+              <div class="field">
+                <label class="consent">
+                  <input type="checkbox" id="consent" required data-error="consent-error" />
+                  <span>
+                    I agree that APR Audit may use these details to respond to this requirement.
+                  </span>
                 </label>
-                <label>
-                  <input type="checkbox" name="svc" value="Tax filing" />
-                  Tax filing
-                </label>
-                <label>
-                  <input type="checkbox" name="svc" value="Valuation" />
-                  Valuation
-                </label>
-                <label>
-                  <input type="checkbox" name="svc" value="Local VAT filing" />
-                  Local VAT filing
-                </label>
-                <label>
-                  <input type="checkbox" name="svc" value="Secretarial services" />
-                  Secretarial services
-                </label>
-                <label>
-                  <input type="checkbox" name="svc" value="Directorship services" />
-                  Directorship services
-                </label>
-                <label>
-                  <input type="checkbox" name="svc" value="Advisory" />
-                  Advisory
-                </label>
-                <label>
-                  <input type="checkbox" name="svc" value="Other" />
-                  Other
-                </label>
+                <span id="consent-error" class="error-msg">
+                  Please tick the consent box to continue.
+                </span>
               </div>
-            </fieldset>
 
-            <fieldset>
-              <legend>Jurisdictions</legend>
-              <div class="checks">
-                <label><input type="checkbox" name="jur" value="Australia" /> Australia</label>
-                <label><input type="checkbox" name="jur" value="Belgium" /> Belgium</label>
-                <label><input type="checkbox" name="jur" value="Brazil" /> Brazil</label>
-                <label><input type="checkbox" name="jur" value="Canada" /> Canada</label>
-                <label><input type="checkbox" name="jur" value="China" /> China</label>
-                <label><input type="checkbox" name="jur" value="France" /> France</label>
-                <label><input type="checkbox" name="jur" value="Germany" /> Germany</label>
-                <label><input type="checkbox" name="jur" value="Hong Kong" /> Hong Kong</label>
-                <label><input type="checkbox" name="jur" value="Indonesia" /> Indonesia</label>
-                <label><input type="checkbox" name="jur" value="Ireland" /> Ireland</label>
-                <label><input type="checkbox" name="jur" value="Korea" /> Korea</label>
-                <label><input type="checkbox" name="jur" value="Malaysia" /> Malaysia</label>
-                <label><input type="checkbox" name="jur" value="Mauritius" /> Mauritius</label>
-                <label><input type="checkbox" name="jur" value="Netherlands" /> Netherlands</label>
-                <label><input type="checkbox" name="jur" value="New Zealand" /> New Zealand</label>
-                <label><input type="checkbox" name="jur" value="Norway" /> Norway</label>
-                <label><input type="checkbox" name="jur" value="Philippines" /> Philippines</label>
-                <label><input type="checkbox" name="jur" value="Saudi Arabia" /> Saudi Arabia</label>
-                <label><input type="checkbox" name="jur" value="Singapore" /> Singapore</label>
-                <label><input type="checkbox" name="jur" value="Spain" /> Spain</label>
-                <label><input type="checkbox" name="jur" value="Sri Lanka" /> Sri Lanka</label>
-                <label><input type="checkbox" name="jur" value="Sweden" /> Sweden</label>
-                <label><input type="checkbox" name="jur" value="Switzerland" /> Switzerland</label>
-                <label><input type="checkbox" name="jur" value="UAE" /> UAE</label>
-                <label><input type="checkbox" name="jur" value="UK" /> UK</label>
-                <label><input type="checkbox" name="jur" value="USA" /> USA</label>
-                <label><input type="checkbox" name="jur" value="Vietnam" /> Vietnam</label>
-                <label><input type="checkbox" name="jur" value="Other" /> Other</label>
-              </div>
-            </fieldset>
-
-            <div class="row">
               <div>
-                <label for="entity">Foreign entity name(s)</label>
-                <input id="entity" name="entity" />
+                <button class="btn gold" type="submit">Submit requirement</button>
+                <p class="note" style="margin: 12px 0 0">
+                  This opens your email app with the requirement ready to send to
+                  contact@apraudit.in. Please do not include confidential financial statements in this
+                  first message.
+                </p>
+                <div id="req-status" class="draft-status" hidden></div>
               </div>
-              <div>
-                <label for="fye">Financial year end of the foreign entity</label>
-                <input id="fye" name="fye" placeholder="e.g. 31 March 2026" />
-              </div>
-            </div>
+            </form>
 
-            <div class="row">
-              <div>
-                <label for="due">Deadline or target date</label>
-                <input id="due" name="due" placeholder="e.g. 31 December 2026" />
-              </div>
-              <div>
-                <label for="n">Number of foreign entities</label>
-                <input id="n" name="n" inputmode="numeric" />
-              </div>
-            </div>
-
-            <div>
-              <label for="detail">Your requirement in detail</label>
-              <textarea
-                id="detail"
-                name="detail"
-                placeholder="Nature of business, size, scope of work, any special requirements"
-              ></textarea>
-            </div>
-
-            <h3 style="margin-top: 10px">Your details</h3>
-
-            <div class="row">
-              <div>
-                <label for="company">Indian company or investor</label>
-                <input id="company" name="company" autocomplete="organization" required />
-              </div>
-              <div>
-                <label for="cname">Contact person</label>
-                <input id="cname" name="cname" autocomplete="name" required />
-              </div>
-            </div>
-
-            <div class="row">
-              <div>
-                <label for="desig">Designation</label>
-                <input id="desig" name="desig" autocomplete="organization-title" />
-              </div>
-              <div>
-                <label for="phone">Phone or WhatsApp</label>
-                <input id="phone" name="phone" type="tel" autocomplete="tel" />
-              </div>
-            </div>
-
-            <div>
-              <label for="email">Email</label>
-              <input id="email" name="email" type="email" autocomplete="email" required />
-            </div>
-
-            <label class="consent">
-              <input type="checkbox" id="consent" />
-              <span>I agree that APR Audit may use these details to respond to this requirement.</span>
-            </label>
-
-            <div>
-              <button class="btn gold" type="submit">Submit requirement</button>
-              <p class="note" style="margin: 12px 0 0">
-                This opens your email app with the requirement ready to send to
-                contact@apraudit.in. Please do not include confidential financial statements in this
-                first message.
+            <aside class="summary-card" aria-label="Live requirement summary">
+              <div class="eyebrow" style="margin-bottom: 6px">Live Summary</div>
+              <h3 style="margin-bottom: 4px">Your intake brief</h3>
+              <p class="note" style="margin: 0">
+                Updates automatically as you select services and jurisdictions.
               </p>
-            </div>
-          </form>
+              <ul class="summary-list">
+                <li>
+                  <strong>Services</strong>
+                  <span id="summary-services">None selected yet</span>
+                </li>
+                <li>
+                  <strong>Jurisdictions</strong>
+                  <span id="summary-jurisdictions">None selected yet</span>
+                </li>
+                <li>
+                  <strong>Entity &amp; Timeline</strong>
+                  <span id="summary-entity">Not entered yet</span>
+                </li>
+                <li>
+                  <strong>Contact</strong>
+                  <span id="summary-contact">Not entered yet</span>
+                </li>
+              </ul>
+              <div class="notice" style="margin-top: 18px">
+                Do not attach trial balances or financial statements in this first enquiry.
+              </div>
+            </aside>
+          </div>
         </div>
       </section>
     </main>
@@ -222,73 +333,5 @@
         </p>
       </div>
     </footer>
-
-    <script>
-      document.getElementById('yr').textContent = new Date().getFullYear();
-
-      function vals(n) {
-        return Array.prototype.map
-          .call(document.querySelectorAll('input[name="' + n + '"]:checked'), function (x) {
-            return x.value;
-          })
-          .join(', ');
-      }
-
-      document.getElementById('req').addEventListener('submit', function (e) {
-        e.preventDefault();
-        var f = e.target;
-
-        if (
-          !f.company.value.trim() ||
-          !f.cname.value.trim() ||
-          !/^\S+@\S+\.\S+$/.test(f.email.value)
-        ) {
-          alert('Please enter the company, contact person and a valid email address.');
-          return;
-        }
-
-        if (!vals('svc') || !vals('jur')) {
-          alert('Please choose at least one service and one jurisdiction.');
-          return;
-        }
-
-        if (!document.getElementById('consent').checked) {
-          alert('Please tick the consent box to continue.');
-          return;
-        }
-
-        var b =
-          'REQUIREMENT\nServices: ' +
-          vals('svc') +
-          '\nJurisdictions: ' +
-          vals('jur') +
-          '\nForeign entity: ' +
-          f.entity.value +
-          '\nYear end: ' +
-          f.fye.value +
-          '\nDeadline: ' +
-          f.due.value +
-          '\nNumber of entities: ' +
-          f.n.value +
-          '\n\nDetails:\n' +
-          f.detail.value +
-          '\n\nCONTACT\nCompany: ' +
-          f.company.value +
-          '\nName: ' +
-          f.cname.value +
-          '\nDesignation: ' +
-          f.desig.value +
-          '\nPhone: ' +
-          f.phone.value +
-          '\nEmail: ' +
-          f.email.value;
-
-        window.location.href =
-          'mailto:contact@apraudit.in?subject=' +
-          encodeURIComponent('Requirement from ' + f.company.value) +
-          '&body=' +
-          encodeURIComponent(b);
-      });
-    </script>
   </body>
 </html>

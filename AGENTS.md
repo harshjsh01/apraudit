@@ -21,12 +21,13 @@ Your primary mission is to ensure:
 When generating code, modifying content, or proposing changes:
 
 - **Static-First Integrity (Phase 1):**
-  - Keep `index.html` and `requirements.html` standalone, fast, accessible, and valid HTML5 with zero external runtime dependencies.
-  - Keep shared visual rules centralized in `style.css` using the existing CSS custom properties (`--navy`, `--navy2`, `--ink`, `--muted`, `--line`, `--bg`, `--soft`, `--gold`, `--goldsoft`).
+  - Keep `index.html` and `requirements.html` standalone, fast, accessible, and valid HTML5 with zero build step and zero external runtime dependencies (except an optional conditional Popover polyfill only for older browsers lacking native `popover`).
+  - Keep shared visual rules centralized in `style.css` using the existing CSS custom properties (`--navy`, `--navy2`, `--navy3`, `--ink`, `--muted`, `--line`, `--bg`, `--soft`, `--gold`, `--gold-bright`, `--goldsoft`).
+  - Keep all interactive logic (3D globe canvas, responsive popover navbar, scrollspy, tabs, jurisdiction filters, accessible form validation, and `mailto:` draft composer) centralized in `app.js`.
 - **Cross-File Consistency:**
   - Header navigation, footer structure, copyright year script (`#yr`), and the list of 27 jurisdictions are currently duplicated across `index.html` (`#jurisdictions` chips + `<datalist id="countries">`) and `requirements.html` (`<fieldset>` jurisdiction checkboxes + header/footer). Any edit to navigation, footer legal details, contact email (`contact@apraudit.in`), or supported jurisdictions **MUST** be applied identically across both files.
 - **Form & Validation Discipline:**
-  - Both `#enquiry` (`index.html`) and `#req` (`requirements.html`) use `novalidate` with custom vanilla JS validation (`/^\S+@\S+\.\S+$/` email check, required fields, and consent check on `#req`) before constructing a `mailto:contact@apraudit.in` URI via `encodeURIComponent`. Do not silently break validation or drop consent enforcement.
+  - Both `#enquiry` (`index.html`) and `#req` (`requirements.html`) use `novalidate` with accessible inline validation (`aria-invalid`, `aria-describedby`, polite live announcements, and `:user-invalid` styling — never `alert()`). On valid submission they compose a `mailto:contact@apraudit.in` URI via `encodeURIComponent` and display an inline **Copy email draft** fallback panel. Do not silently break validation or drop consent enforcement.
 - **Maintain Documentation Integrity:**
   - Whenever you add a feature, change copy/legal text, modify form fields, or resolve an item, you **MUST** update the corresponding files in `docs/` (`context.md`, `tree_structure.md`, `KNOWN_ISSUES.md`, `tasks.md`, `todo.md`).
 - **Proprietary Code Discipline:**
@@ -39,19 +40,21 @@ When generating code, modifying content, or proposing changes:
 ### 3.1 Design Tokens (`style.css`)
 ```css
 :root {
-  --navy: #0f2a43;
-  --navy2: #17395a;
-  --ink: #1b2430;
-  --muted: #5b6675;
-  --line: #dfe4ea;
+  --navy: #0a1f33;
+  --navy2: #12314f;
+  --navy3: #1b4368;
+  --ink: #16202c;
+  --muted: #526071;
+  --line: #dce3ec;
   --bg: #ffffff;
-  --soft: #f4f6f9;
+  --soft: #f5f7fa;
   --gold: #b9812a;
-  --goldsoft: #f6ecd9;
+  --gold-bright: #e0b565;
+  --goldsoft: #f7eedc;
 }
 ```
-- **Typography:** `Georgia, "Times New Roman", serif` for headings (`h1`, `h2`, `h3`) and `.brand`/`.letter`; system sans-serif stack (`-apple-system, BlinkMacSystemFont, "Segoe UI", Roboto, Helvetica, Arial, sans-serif`) for body copy.
-- **Layout & Responsive Breakpoints:** `.wrap` (`max-width: 1080px`), `.req` (`max-width: 820px`), and breakpoints at `900px`, `760px`, and `620px`. At `<= 760px`, `nav a:not(.cta)` is hidden to preserve a clean single-CTA mobile header.
+- **Typography:** `Georgia, "Times New Roman", serif` for headings (`h1`, `h2`, `h3`, `h4`) and `.brand`/`.letter`; system sans-serif stack (`-apple-system, BlinkMacSystemFont, "Segoe UI", Roboto, Helvetica, Arial, sans-serif`) for body copy.
+- **Layout & Navigation:** `.wrap` (`max-width: 1140px`), single-tree responsive `.site-header` (inline links when they fit, native `popover="auto"` menu button when narrow), scroll-driven reveals, and 3D `<canvas id="apr-globe">` hero network with Pause/Play + offscreen pause.
 
 ### 3.2 Formatting & Line-Ending Standard
 - **Indentation & Whitespace:** Governed by `.editorconfig` and `.prettierrc` (**2 spaces**, **UTF-8**, **LF** line endings, trailing newline).

@@ -15,6 +15,7 @@ apraudit-website/
 ├── AGENTS.md                  # AI agent guide, conventions, and workflows
 ├── LICENSE                    # Proprietary All-Rights-Reserved client license
 ├── README.md                  # Human-facing overview, local run steps, and doc index
+├── app.js                     # Shared client-side UI, 3D globe, tabs, filters, and validation
 ├── favicon.svg                # Navy/gold APR SVG favicon
 ├── index.html                 # Main landing page + general enquiry form + legal section
 ├── requirements.html          # Structured multi-select requirement intake form
@@ -41,9 +42,10 @@ apraudit-website/
 ## File-by-File Ownership Guide
 
 ### Root Website Files
-- `index.html` — Primary landing page (`#top`, `#about`, `#platform`, `#jurisdictions`, `#services`, `#faq`, `#contact`, `#legal`, footer) plus inline `#yr` year script and `#enquiry` `mailto:` validator/handler.
-- `requirements.html` — Dedicated requirement submission page (`#req` form: 8 services, 28 jurisdiction checkboxes, entity fields, contact fields, `#consent` checkbox) plus inline `#yr` script and `#req` `mailto:` handler.
-- `style.css` — Single shared stylesheet used by both `index.html` and `requirements.html`. Holds `:root` color tokens, typography, header/hero/grid/card/step/FAQ/form/chip/notice/footer rules, and responsive media queries (`900px`, `760px`, `620px`).
+- `app.js` — Shared deferred script powering the interactive 3D global network `<canvas>`, 3D pointer card tilt, responsive popover navbar measurement, scrollspy, platform tabs, jurisdiction filters, FYE deadline helper, FAQ toggle-all, query-param prefill, accessible inline validation, and the Copy Email Draft fallback.
+- `index.html` — Primary landing page (`#top`, `#about`, `#platform`, `#jurisdictions`, `#services`, `#faq`, `#contact`, `#legal`, footer) with 3D globe hero and interactive widgets.
+- `requirements.html` — Dedicated requirement submission page (`#req` form: 8 services, 28 jurisdiction checkboxes with search filter, entity fields, contact fields, `#consent` checkbox, and sticky live intake summary sidebar).
+- `style.css` — Single shared stylesheet used by both `index.html` and `requirements.html`. Holds `:root` color tokens, cross-document `@view-transition`, scroll-driven reveals, 3D card perspective, responsive popover nav, and accordion/form styles.
 - `vercel.json` — Vercel deployment config preserving `.html` paths and setting `X-Content-Type-Options`, `X-Frame-Options`, and `Referrer-Policy` headers.
 - `favicon.svg` — `64x64` vector icon (`#0f2a43` rounded rectangle with `#e0b565` Georgia `APR` text).
 - `robots.txt` — Allows all user agents and references `https://apraudit.in/sitemap.xml`.

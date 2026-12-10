@@ -20,8 +20,9 @@
 - [x] **TASK-152:** Add `.editorconfig`, `.gitattributes`, and `.prettierrc`, and format `index.html`, `requirements.html`, `style.css`, and `favicon.svg` to clean multi-line 2-space standards.
 - [x] **TASK-153:** Align `og:url` in `requirements.html` to `https://apraudit.in/requirements.html`, add `vercel.json` security headers, and document Vercel + GoDaddy DNS/Email setup in `docs/DEPLOYMENT.md`.
 - [x] **TASK-154:** Create Vercel project (`apraudit` on team `Y dix`), deploy `main` to `https://apraudit.vercel.app`, and attach `apraudit.in` + `www.apraudit.in`.
-- [ ] **TASK-155:** Replace footer legal entity placeholder in `index.html` and `requirements.html` with client-provided registration details.
-- [ ] **TASK-156:** Point GoDaddy DNS (`@` `A` → `216.198.79.1`, `www` `CNAME` → `b536d7f4a38a495e.vercel-dns-017.com`) and verify `https://apraudit.in/` SSL + `contact@apraudit.in` inbox delivery.
+- [x] **TASK-155:** Modernize UI/UX (`style.css`, `app.js`, `index.html`, `requirements.html`) with interactive 3D globe canvas, 3D card perspective, cross-document view transitions, scroll-driven reveals, responsive popover nav + scrollspy, platform tabs, jurisdiction explorer, FYE helper, accessible inline validation, and Copy Email Draft fallback.
+- [ ] **TASK-156:** Replace footer legal entity placeholder in `index.html` and `requirements.html` with client-provided registration details.
+- [ ] **TASK-157:** Verify Vercel SSL turns active on `https://apraudit.in/` and test `contact@apraudit.in` inbox delivery end-to-end.
 
 ---
 

@@ -7,7 +7,8 @@ Static business website for **APR Audit** (`apraudit.in`) — a platform connect
 ```text
 .
 ├── AGENTS.md           # Master AI agent guide, conventions, and workflows
-├── index.html          # Main landing page (overview, platform workflow, jurisdictions, services, FAQ, enquiry form, legal)
+├── app.js              # Interactive 3D globe, tabs, filters, validation, and mailto draft helper
+├── index.html          # Main landing page (3D hero, platform tabs, jurisdictions, services, FAQ, enquiry, legal)
 ├── requirements.html   # Detailed requirement intake form for corporates and investors
 ├── style.css           # Shared stylesheet (responsive layout, typography, navy/gold theme)
 ├── favicon.svg         # SVG brand icon
