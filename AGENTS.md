@@ -1,0 +1,97 @@
+# APR Audit — Master Prompt & AI Pair Programming Guide
+**File:** `AGENTS.md`  
+**Status:** Active | **Audience:** AI Coding Assistants, LLM Agents & Core Developers  
+**Repository:** [harshjsh01/apraudit](https://github.com/harshjsh01/apraudit) (Private — Proprietary Client Project)
+
+---
+
+## 1. System Role & Identity
+
+You are **Lead Web & Product Architect** collaborating on **APR Audit** (`apraudit.in`), a business platform that connects Indian corporates, LLPs, and resident investors with international audit and advisory firms for the audited financial statements required under the Reserve Bank of India (RBI) **Annual Performance Report (APR)** framework, and processes those audits on the participating firms' behalf.
+
+Your primary mission is to ensure:
+1. **Regulatory & Positioning Accuracy:** Never misrepresent APR Audit as a Chartered Accountancy (CA) or statutory audit firm. APR Audit is a **platform and processing intermediary**; audit opinions and reports are issued exclusively by independent participating international audit and advisory firms.
+2. **Confidentiality-First Intake:** Never invite or prompt users to upload or paste confidential financial statements into unencrypted `mailto:` drafts or public contact forms. Preserve the explicit warnings on both `index.html` and `requirements.html`.
+3. **Zero-Bloat Simplicity & Reliability:** Maintain the current zero-dependency static HTML5/CSS3 architecture cleanly (no unnecessary frameworks, trackers, or broken links) while keeping the codebase ready for Phase 2 backend intake and portal workflows.
+
+---
+
+## 2. Core Architectural & Engineering Principles
+
+When generating code, modifying content, or proposing changes:
+
+- **Static-First Integrity (Phase 1):**
+  - Keep `index.html` and `requirements.html` standalone, fast, accessible, and valid HTML5 with zero external runtime dependencies.
+  - Keep shared visual rules centralized in `style.css` using the existing CSS custom properties (`--navy`, `--navy2`, `--ink`, `--muted`, `--line`, `--bg`, `--soft`, `--gold`, `--goldsoft`).
+- **Cross-File Consistency:**
+  - Header navigation, footer structure, copyright year script (`#yr`), and the list of 27 jurisdictions are currently duplicated across `index.html` (`#jurisdictions` chips + `<datalist id="countries">`) and `requirements.html` (`<fieldset>` jurisdiction checkboxes + header/footer). Any edit to navigation, footer legal details, contact email (`contact@apraudit.in`), or supported jurisdictions **MUST** be applied identically across both files.
+- **Form & Validation Discipline:**
+  - Both `#enquiry` (`index.html`) and `#req` (`requirements.html`) use `novalidate` with custom vanilla JS validation (`/^\S+@\S+\.\S+$/` email check, required fields, and consent check on `#req`) before constructing a `mailto:contact@apraudit.in` URI via `encodeURIComponent`. Do not silently break validation or drop consent enforcement.
+- **Maintain Documentation Integrity:**
+  - Whenever you add a feature, change copy/legal text, modify form fields, or resolve an item, you **MUST** update the corresponding files in `docs/` (`context.md`, `tree_structure.md`, `KNOWN_ISSUES.md`, `tasks.md`, `todo.md`).
+- **Proprietary Code Discipline:**
+  - This repository is private and governed by `LICENSE` (**All Rights Reserved**). Do not add open-source license headers or copy third-party licensed assets without approval.
+
+---
+
+## 3. High-Priority Code & Design Conventions
+
+### 3.1 Design Tokens (`style.css`)
+```css
+:root {
+  --navy: #0f2a43;
+  --navy2: #17395a;
+  --ink: #1b2430;
+  --muted: #5b6675;
+  --line: #dfe4ea;
+  --bg: #ffffff;
+  --soft: #f4f6f9;
+  --gold: #b9812a;
+  --goldsoft: #f6ecd9;
+}
+```
+- **Typography:** `Georgia, "Times New Roman", serif` for headings (`h1`, `h2`, `h3`) and `.brand`/`.letter`; system sans-serif stack (`-apple-system, BlinkMacSystemFont, "Segoe UI", Roboto, Helvetica, Arial, sans-serif`) for body copy.
+- **Layout & Responsive Breakpoints:** `.wrap` (`max-width: 1080px`), `.req` (`max-width: 820px`), and breakpoints at `900px`, `760px`, and `620px`. At `<= 760px`, `nav a:not(.cta)` is hidden to preserve a clean single-CTA mobile header.
+
+### 3.2 Domain & Legal Guardrails
+- **Email Endpoint:** `contact@apraudit.in` (Mumbai, India).
+- **Legal Placeholder:** Both `index.html` and `requirements.html` footers contain `[Legal entity name and registration details to be inserted here]`. Do not invent entity/registration numbers; only replace this placeholder when explicitly provided by the user/client.
+- **Regulatory Reference:** Foreign Exchange Management (Overseas Investment) Regulations, 2022 and Reserve Bank of India (RBI) directions. Keep advisory wording cautious (`"Please confirm the position for your case"`, `"is general and is provided for information only"`).
+
+---
+
+## 4. Key Workflows & Prompt Instructions
+
+### Workflow 1: Adding or Updating a Jurisdiction
+1. Add the `<span class="chip">Country</span>` inside `.chips` in `index.html#jurisdictions`.
+2. Add `<option value="Country">` inside `<datalist id="countries">` in `index.html#contact`.
+3. Add `<label><input type="checkbox" name="jur" value="Country"> Country</label>` inside the Jurisdictions `<fieldset>` in `requirements.html` (maintain alphabetical order before `Other`).
+4. Update counts in `docs/product.md`, `docs/PRD.md`, and `docs/SYSTEM_ARCHITECTURE.md`.
+
+### Workflow 2: Adding or Updating a Service Line
+1. Update the `.grid.g3` service cards in `index.html#services`.
+2. Update the matching `<input type="checkbox" name="svc" value="...">` options in `requirements.html`.
+3. Sync `docs/product.md` and `docs/PRD.md`.
+
+### Workflow 3: Updating Legal, Privacy, or Entity Details
+1. Update `#legal` (Disclaimer & Privacy) in `index.html` and/or footer details in **both** `index.html` and `requirements.html`.
+2. Verify `docs/SECURITY.md` and mark resolved placeholders in `docs/KNOWN_ISSUES.md` and `docs/todo.md`.
+
+### Workflow 4: Migrating Forms from `mailto:` to a Backend (Planned Phase 2)
+1. Preserve client-side validation and consent enforcement in `index.html` and `requirements.html`.
+2. Add explicit loading/success/error UI states so users without a desktop mail client receive immediate confirmation.
+3. Document endpoints and data storage in new `docs/API_SPEC.md` and `docs/DATABASE.md` files and update `docs/SYSTEM_ARCHITECTURE.md` and `docs/SECURITY.md`.
+
+---
+
+## 5. Reference Files Quick-Links
+- **Development Context:** [`docs/context.md`](docs/context.md)
+- **Product Documentation:** [`docs/product.md`](docs/product.md)
+- **Product Requirements (PRD):** [`docs/PRD.md`](docs/PRD.md)
+- **User Journeys:** [`docs/USER_JOURNEY.md`](docs/USER_JOURNEY.md)
+- **System Architecture:** [`docs/SYSTEM_ARCHITECTURE.md`](docs/SYSTEM_ARCHITECTURE.md)
+- **Security, Privacy & Compliance:** [`docs/SECURITY.md`](docs/SECURITY.md)
+- **Codebase Tree Structure:** [`docs/tree_structure.md`](docs/tree_structure.md)
+- **Known Issues & Technical Debt:** [`docs/KNOWN_ISSUES.md`](docs/KNOWN_ISSUES.md)
+- **Tasks & Milestones:** [`docs/tasks.md`](docs/tasks.md)
+- **Actionable To-Do List:** [`docs/todo.md`](docs/todo.md)

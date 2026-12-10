@@ -6,6 +6,7 @@ Static business website for **APR Audit** (`apraudit.in`) — a platform connect
 
 ```text
 .
+├── AGENTS.md           # Master AI agent guide, conventions, and workflows
 ├── index.html          # Main landing page (overview, platform workflow, jurisdictions, services, FAQ, enquiry form, legal)
 ├── requirements.html   # Detailed requirement intake form for corporates and investors
 ├── style.css           # Shared stylesheet (responsive layout, typography, navy/gold theme)
@@ -13,7 +14,18 @@ Static business website for **APR Audit** (`apraudit.in`) — a platform connect
 ├── robots.txt          # Search engine crawler rules and sitemap reference
 ├── sitemap.xml         # XML sitemap for apraudit.in
 ├── LICENSE             # Proprietary / All Rights Reserved license
-└── README.md           # Project documentation
+├── README.md           # Project documentation
+└── docs/               # Modular product, architecture, security, and task documentation
+    ├── context.md
+    ├── product.md
+    ├── PRD.md
+    ├── USER_JOURNEY.md
+    ├── SYSTEM_ARCHITECTURE.md
+    ├── SECURITY.md
+    ├── tree_structure.md
+    ├── KNOWN_ISSUES.md
+    ├── tasks.md
+    └── todo.md
 ```
 
 ## Features & Pages
@@ -55,6 +67,20 @@ Before deploying to production (`https://apraudit.in/`):
 - Replace `[Legal entity name and registration details to be inserted here]` in the footer of `index.html` and `requirements.html` with the registered entity details.
 - Verify `contact@apraudit.in` mail routing is active (or integrate a form backend if server-side submissions are needed later).
 - Confirm `robots.txt` and `sitemap.xml` URLs match the final production domain.
+
+## Documentation
+
+AI coding agents and contributors should start with [`AGENTS.md`](AGENTS.md) and consult the modular specification files in [`docs/`](docs/):
+
+- [`AGENTS.md`](AGENTS.md) — Master AI guide, design tokens, and edit workflows
+- [`docs/context.md`](docs/context.md) — Domain background (RBI APR / FEMA OI 2022) and project snapshot
+- [`docs/product.md`](docs/product.md) & [`docs/PRD.md`](docs/PRD.md) — Product model, personas, and requirements
+- [`docs/USER_JOURNEY.md`](docs/USER_JOURNEY.md) — Corporate and audit firm user flows
+- [`docs/SYSTEM_ARCHITECTURE.md`](docs/SYSTEM_ARCHITECTURE.md) — Static architecture, CSS system, form flow, and SEO setup
+- [`docs/SECURITY.md`](docs/SECURITY.md) — Confidentiality, privacy, and regulatory boundaries
+- [`docs/tree_structure.md`](docs/tree_structure.md) — Annotated repository map
+- [`docs/KNOWN_ISSUES.md`](docs/KNOWN_ISSUES.md) — Open placeholders and known limitations
+- [`docs/tasks.md`](docs/tasks.md) & [`docs/todo.md`](docs/todo.md) — Milestones and pre-launch checklist
 
 ## License
 
