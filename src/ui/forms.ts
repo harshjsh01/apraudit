@@ -37,6 +37,7 @@ function formatCalendarDate(iso: string): string {
 }
 
 export function initForms(prefersMotion: () => boolean): void {
+  const formLoadedAt = Date.now();
   const announcer = document.createElement('div');
   announcer.setAttribute('aria-live', 'polite');
   announcer.classList.add('visually-hidden');
@@ -363,6 +364,7 @@ export function initForms(prefersMotion: () => boolean): void {
             email: emailInput.value.trim(),
             msg: msgInput.value.trim(),
             website: honeypotInput?.value || '',
+            startedAt: formLoadedAt,
           }),
         });
 
@@ -380,7 +382,7 @@ export function initForms(prefersMotion: () => boolean): void {
           return;
         }
 
-        if (res.status === 400 && data.error) {
+        if ((res.status === 400 || res.status === 429 || res.status === 403) && data.error) {
           showErrorStatus(statusBox, data.error);
           return;
         }
@@ -636,6 +638,7 @@ export function initForms(prefersMotion: () => boolean): void {
             email: emailInput.value.trim(),
             consent: consentInput.checked,
             website: honeypotInput?.value || '',
+            startedAt: formLoadedAt,
           }),
         });
 
@@ -655,7 +658,7 @@ export function initForms(prefersMotion: () => boolean): void {
           return;
         }
 
-        if (res.status === 400 && data.error) {
+        if ((res.status === 400 || res.status === 429 || res.status === 403) && data.error) {
           showErrorStatus(statusBox, data.error);
           return;
         }

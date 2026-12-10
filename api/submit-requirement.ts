@@ -1,11 +1,14 @@
 import { metric } from '@vercel/functions';
 import {
   buildHtmlEmailLayout,
+  checkSubmissionRateLimit,
   createReferenceId,
   formatCalendarDate,
   formatCategoryBrackets,
   formatTagGroup,
   formatTimestampIST,
+  isAllowedOrigin,
+  isFastBotSubmission,
   isIsoDateInRange,
   isValidEmail,
   isValidPersonName,
@@ -23,6 +26,11 @@ export async function POST(request: Request): Promise<Response> {
   let transportTag = 'none';
 
   try {
+    if (!isAllowedOrigin(request)) {
+      outcome = 'origin_blocked';
+      return Response.json({ ok: false, error: 'Forbidden request origin.' }, { status: 403 });
+    }
+
     let payload: Record<string, unknown>;
     try {
       payload = (await request.json()) as Record<string, unknown>;
@@ -31,8 +39,8 @@ export async function POST(request: Request): Promise<Response> {
       return Response.json({ ok: false, error: 'Invalid request payload.' }, { status: 400 });
     }
 
-    // Silent anti-spam honeypot trap
-    if (sanitizeSingleLine(payload.website, 120)) {
+    // Silent anti-spam traps (hidden honeypot field or superhuman < 1.2s auto-post)
+    if (sanitizeSingleLine(payload.website, 120) || isFastBotSubmission(payload.startedAt)) {
       outcome = 'spam_blocked';
       return Response.json({ ok: true, referenceId: createReferenceId('requirement') });
     }
@@ -115,6 +123,22 @@ export async function POST(request: Request): Promise<Response> {
     const fyeDisplay = fye ? formatCalendarDate(fye) : 'Not provided';
     const dueDisplay = due ? formatCalendarDate(due) : 'Not provided';
 
+    const rateLimit = await checkSubmissionRateLimit(request, email);
+    if (!rateLimit.allowed) {
+      outcome = 'rate_limited';
+      return Response.json(
+        {
+          ok: false,
+          error:
+            'Too many submissions received in a short window. Please wait a few minutes or email contact@apraudit.in directly.',
+        },
+        {
+          status: 429,
+          headers: { 'Retry-After': String(rateLimit.retryAfterSeconds) },
+        }
+      );
+    }
+
     const referenceId = createReferenceId('requirement');
     const submittedAt = formatTimestampIST();
     const countryLabel = formatTagGroup(jurisdictions, 2);
@@ -145,13 +169,19 @@ export async function POST(request: Request): Promise<Response> {
       `Email (Reply-To): ${email}`;
 
     const html = buildHtmlEmailLayout({
-      badge: `New Requirement — ${categories.join(' · ')}`,
+      badge:
+        categories.length > 1
+          ? `Multi-Service Requirement — ${categories.join(' · ')}`
+          : `New Requirement — ${categories[0]}`,
       title: `${company} — ${countryLabel}`,
       referenceId,
       submittedAt,
-      tags: [...categories, ...services, ...jurisdictions],
+      tags: [...(categories.length > 1 ? ['Multi-Service'] : []), ...categories, ...services, ...jurisdictions],
       rows: [
-        { label: 'Inbox Categories', value: categories.join(', ') },
+        {
+          label: 'Inbox Categories',
+          value: categories.length > 1 ? `Multi-Service (${categories.join(', ')})` : categories[0],
+        },
         { label: 'Services Needed', value: services.join(', ') },
         { label: 'Jurisdictions', value: jurisdictions.join(', ') },
         { label: 'Foreign Entity Name(s)', value: entity },

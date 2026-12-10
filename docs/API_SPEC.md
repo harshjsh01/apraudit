@@ -42,27 +42,33 @@ Every delivered email includes standardized subject prefixes, HTML summary table
 | :--- | :--- | :--- |
 | **`[Auditing]`** | `APR audit and reporting` | `audit`, `auditing` |
 | **`[Accounting]`** | `Tax filing`, `Local VAT filing` | `accounting`, `accounts`, `tax`, `vat`, `gst`, `bookkeeping` |
-| **`[Secretarial]`** | `Secretarial services`, `Directorship services` | `secretarial`, `director`, `directorship`, `roc`, `filing`, `compliance` |
+| **`[Secretarial]`** | `Secretarial services`, `Directorship services` | `secretarial`, `director`, `directorship`, `roc`, `compliance`, `annual/statutory/roc filing` |
 | **`[Advisory]`** | `Advisory`, `Valuation` | `advisory`, `valuation`, `fema`, `rbi`, `odi` |
 | **`[Others]`** | `Other` (or default fallback) | Any message not matching the categories above |
 
-- **Requirement Subject Format:**  
-  `[APR-REQ] [Auditing] [Accounting] [Singapore, UAE] Acme India Pvt Ltd (APR-2026-R4K9M)`
+Whenever **2 or more** categories apply, `[Multi-Service]` is automatically prepended before the category tags so combined requests can be routed to a dedicated folder first.
+
+- **Single-Category Subject Format:**  
+  `[APR-REQ] [Auditing] [Singapore, UAE] Acme India Pvt Ltd (APR-2026-R4K9M)`
+- **Multi-Category Subject Format:**  
+  `[APR-REQ] [Multi-Service] [Auditing] [Accounting] [Singapore, UAE] Acme India Pvt Ltd (APR-2026-R4K9M)`
 - **Enquiry Subject Format:**  
   `[APR-ENQ] [Advisory] [Audit Firm] [UK] Rahul Sharma — Global Audit LLP (APR-2026-E7B2X)`
 
-### Recommended GoDaddy Webmail Filter Rules
+### Recommended GoDaddy Webmail Filter Rules (Top-to-Bottom Priority)
 Create one rule per folder matching **Subject contains**:
-- `[Auditing]` → **`Auditing`**
-- `[Accounting]` → **`Accounting`**
-- `[Secretarial]` → **`Secretarial`**
-- `[Advisory]` → **`Advisory`**
-- `[Others]` → **`Others`**
+1. `[Multi-Service]` → **`Multi-Service`** *(must be Rule #1 so combined submissions land here instead of only matching the first category)*
+2. `[Auditing]` → **`Auditing`**
+3. `[Accounting]` → **`Accounting`**
+4. `[Secretarial]` → **`Secretarial`**
+5. `[Advisory]` → **`Advisory`**
+6. `[Others]` → **`Others`**
 
 ---
 
-## 4. Security, Validation Boundaries & Observability
+## 4. Security, Rate Limiting, Validation Boundaries & Observability
+- **Cross-Invocation Rate Limiting (`@vercel/functions` Runtime Cache):** `checkSubmissionRateLimit()` enforces **5 submissions per 10 minutes per IP** and **3 submissions per 10 minutes per email address** (hashed SHA-256 keys, `600s` TTL), returning `HTTP 429` with `Retry-After` before invoking SMTP/Resend.
+- **Origin & Bot Guards:** `isAllowedOrigin()` rejects third-party browser `POST` origins (`HTTP 403`); offscreen honeypot `website` and fast-bot timing check (`startedAt < 1,200ms`) silently drop automated submissions without dispatching mail.
 - **Matching Client + Server Boundaries:** `src/ui/forms.ts`, `api/submit-requirement.ts`, and `api/submit-enquiry.ts` enforce matching limits: calendar `type="date"` inputs (`fye` 2020–2035, `due` 2025–2035 with `due >= fye`), `entityCount` positive integer (`>= 1` with no upper cap), phone `^\+?[0-9\s\-()]{7,20}$`, contact name `2–100` letters, company `2–150` chars, and detail/message `<= 2,000` chars (min `10` chars when non-empty in `#detail`).
 - **Sanitization:** Control breaks (`\r`, `\n`, `\0`) are stripped from subjects/headers and all user text is HTML-escaped inside email templates.
-- **Anti-Spam Honeypot:** Hidden offscreen `website` input (`tabindex="-1"`, `aria-hidden="true"`); bots filling it receive a silent `200 OK` without dispatching email.
-- **Vercel Custom Metrics (`@vercel/functions`):** Both routes emit `intake.submission` (tagged with `kind`, `outcome`) and `intake.delivery_duration_ms` (tagged with `kind`, `transport`).
+- **Vercel Custom Metrics (`@vercel/functions`):** Both routes emit `intake.submission` (tagged with `kind`, `outcome`: `sent`, `validation_error`, `spam_blocked`, `origin_blocked`, `rate_limited`, `unconfigured`, `error`) and `intake.delivery_duration_ms` (tagged with `kind`, `transport`).

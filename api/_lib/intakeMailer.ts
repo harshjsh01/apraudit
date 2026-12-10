@@ -1,4 +1,5 @@
-import { randomBytes } from 'node:crypto';
+import { createHash, randomBytes } from 'node:crypto';
+import { getCache } from '@vercel/functions';
 import nodemailer from 'nodemailer';
 
 export interface IntakeMailOptions {
@@ -67,7 +68,112 @@ export function resolveEnquiryCategories(text: string): MailSegmentCategory[] {
 }
 
 export function formatCategoryBrackets(categories: readonly MailSegmentCategory[]): string {
-  return categories.map((c) => `[${c}]`).join(' ');
+  const tags = categories.length > 1 ? ['Multi-Service', ...categories] : categories;
+  return tags.map((c) => `[${c}]`).join(' ');
+}
+
+export function getClientIp(request: Request): string {
+  const forwarded = request.headers.get('x-forwarded-for');
+  if (forwarded) {
+    const first = forwarded.split(',')[0]?.trim();
+    if (first) return first;
+  }
+  return request.headers.get('x-real-ip')?.trim() || 'unknown';
+}
+
+export function isAllowedOrigin(request: Request): boolean {
+  const origin = request.headers.get('origin');
+  if (!origin) return true;
+  try {
+    const host = new URL(origin).hostname.toLowerCase();
+    return (
+      host === 'apraudit.in' ||
+      host === 'www.apraudit.in' ||
+      host.endsWith('.vercel.app') ||
+      host === 'localhost' ||
+      host === '127.0.0.1'
+    );
+  } catch {
+    return false;
+  }
+}
+
+export function isFastBotSubmission(startedAt: unknown, minElapsedMs = 1200): boolean {
+  if (typeof startedAt !== 'number' || !Number.isFinite(startedAt)) return false;
+  const elapsed = Date.now() - startedAt;
+  return elapsed >= 0 && elapsed < minElapsedMs;
+}
+
+interface RateBucket {
+  count: number;
+  resetAt: number;
+}
+
+export interface RateLimitResult {
+  readonly allowed: boolean;
+  readonly retryAfterSeconds: number;
+}
+
+const RATE_WINDOW_SECONDS = 600; // 10 minutes
+const MAX_REQUESTS_PER_IP = 5;
+const MAX_REQUESTS_PER_EMAIL = 3;
+
+function hashRateKey(raw: string): string {
+  return createHash('sha256').update(raw.toLowerCase().trim()).digest('hex').slice(0, 24);
+}
+
+/**
+ * Region-shared per-IP and per-email rate limiter using Vercel Runtime Cache.
+ * Fails open gracefully if the runtime cache service is unavailable locally.
+ */
+export async function checkSubmissionRateLimit(
+  request: Request,
+  email: string
+): Promise<RateLimitResult> {
+  try {
+    const cache = getCache({ namespace: 'apr-intake-rl' });
+    const now = Date.now();
+    const ip = getClientIp(request);
+
+    const checks: Array<{ key: string; limit: number }> = [
+      { key: `ip:${hashRateKey(ip)}`, limit: MAX_REQUESTS_PER_IP },
+    ];
+    if (email) {
+      checks.push({ key: `em:${hashRateKey(email)}`, limit: MAX_REQUESTS_PER_EMAIL });
+    }
+
+    const updatedBuckets: Array<{ key: string; next: RateBucket; ttl: number }> = [];
+
+    for (const check of checks) {
+      const existing = (await cache.get(check.key)) as RateBucket | null;
+      const active = existing && existing.resetAt > now ? existing : null;
+      const currentCount = active ? active.count : 0;
+      const resetAt = active ? active.resetAt : now + RATE_WINDOW_SECONDS * 1000;
+
+      if (currentCount >= check.limit) {
+        return {
+          allowed: false,
+          retryAfterSeconds: Math.max(1, Math.ceil((resetAt - now) / 1000)),
+        };
+      }
+
+      updatedBuckets.push({
+        key: check.key,
+        next: { count: currentCount + 1, resetAt },
+        ttl: Math.max(10, Math.ceil((resetAt - now) / 1000)),
+      });
+    }
+
+    await Promise.all(
+      updatedBuckets.map(({ key, next, ttl }) =>
+        cache.set(key, next, { ttl, name: 'intake-rate-limit' })
+      )
+    );
+
+    return { allowed: true, retryAfterSeconds: 0 };
+  } catch {
+    return { allowed: true, retryAfterSeconds: 0 };
+  }
 }
 
 export function createReferenceId(kind: 'requirement' | 'enquiry'): string {
@@ -239,7 +345,7 @@ export function buildHtmlEmailLayout(params: {
       <tr>
         <td style="padding:0 24px 22px;">
           <div style="padding:12px 14px;background:#f7eedc;border-left:3px solid #b9812a;border-radius:4px;font-size:12px;line-height:1.5;color:#4a3a1b;">
-            <strong>Team Inbox Tip:</strong> Clicking <strong>Reply</strong> responds directly to the client. Filter incoming emails automatically in GoDaddy Webmail using the category tags (<code>[Auditing]</code>, <code>[Accounting]</code>, <code>[Secretarial]</code>, <code>[Advisory]</code>, <code>[Others]</code>) or country name.
+            <strong>Team Inbox Tip:</strong> Clicking <strong>Reply</strong> responds directly to the client. Filter incoming emails automatically in GoDaddy Webmail using <code>[Multi-Service]</code> first (for combined requests), then <code>[Auditing]</code>, <code>[Accounting]</code>, <code>[Secretarial]</code>, <code>[Advisory]</code>, or <code>[Others]</code>.
           </div>
         </td>
       </tr>

@@ -1,9 +1,12 @@
 import { metric } from '@vercel/functions';
 import {
   buildHtmlEmailLayout,
+  checkSubmissionRateLimit,
   createReferenceId,
   formatCategoryBrackets,
   formatTimestampIST,
+  isAllowedOrigin,
+  isFastBotSubmission,
   isValidEmail,
   isValidPersonName,
   resolveEnquiryCategories,
@@ -18,6 +21,11 @@ export async function POST(request: Request): Promise<Response> {
   let transportTag = 'none';
 
   try {
+    if (!isAllowedOrigin(request)) {
+      outcome = 'origin_blocked';
+      return Response.json({ ok: false, error: 'Forbidden request origin.' }, { status: 403 });
+    }
+
     let payload: Record<string, unknown>;
     try {
       payload = (await request.json()) as Record<string, unknown>;
@@ -26,8 +34,8 @@ export async function POST(request: Request): Promise<Response> {
       return Response.json({ ok: false, error: 'Invalid request payload.' }, { status: 400 });
     }
 
-    // Silent anti-spam honeypot trap
-    if (sanitizeSingleLine(payload.website, 120)) {
+    // Silent anti-spam traps (hidden honeypot field or superhuman < 1.2s auto-post)
+    if (sanitizeSingleLine(payload.website, 120) || isFastBotSubmission(payload.startedAt)) {
       outcome = 'spam_blocked';
       return Response.json({ ok: true, referenceId: createReferenceId('enquiry') });
     }
@@ -44,6 +52,22 @@ export async function POST(request: Request): Promise<Response> {
       return Response.json(
         { ok: false, error: 'Please provide your name (2–100 characters) and a valid email address.' },
         { status: 400 }
+      );
+    }
+
+    const rateLimit = await checkSubmissionRateLimit(request, email);
+    if (!rateLimit.allowed) {
+      outcome = 'rate_limited';
+      return Response.json(
+        {
+          ok: false,
+          error:
+            'Too many submissions received in a short window. Please wait a few minutes or email contact@apraudit.in directly.',
+        },
+        {
+          status: 429,
+          headers: { 'Retry-After': String(rateLimit.retryAfterSeconds) },
+        }
       );
     }
 
@@ -75,13 +99,19 @@ export async function POST(request: Request): Promise<Response> {
       `Message:\n${msg || 'Not provided'}`;
 
     const html = buildHtmlEmailLayout({
-      badge: `New General Enquiry — ${categories.join(' · ')}`,
+      badge:
+        categories.length > 1
+          ? `Multi-Service Enquiry — ${categories.join(' · ')}`
+          : `New General Enquiry — ${categories[0]}`,
       title: org ? `${name} (${org})` : name,
       referenceId,
       submittedAt,
-      tags: [...categories, roleTag, ...(country ? [country] : [])],
+      tags: [...(categories.length > 1 ? ['Multi-Service'] : []), ...categories, roleTag, ...(country ? [country] : [])],
       rows: [
-        { label: 'Inbox Categories', value: categories.join(', ') },
+        {
+          label: 'Inbox Categories',
+          value: categories.length > 1 ? `Multi-Service (${categories.join(', ')})` : categories[0],
+        },
         { label: 'Name', value: name },
         { label: 'Organisation', value: org },
         { label: 'Enquiry Type', value: role },

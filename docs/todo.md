@@ -7,10 +7,10 @@
 ## Remaining Action Items
 - [ ] Obtain legal entity name and registration details from the client and replace `[Legal entity name and registration details to be inserted here]` across all 6 HTML files in `src/pages/`.
 - [ ] Confirm `2 Working Days` target response SLA copy and whether street address/phone details should remain omitted.
-- [ ] Add `SMTP_PASS` (GoDaddy email password / App Password for `contact@apraudit.in`, or `RESEND_API_KEY`) in **Vercel → Settings → Environment Variables** (`Production` + `Preview`) so `/api/submit-requirement` and `/api/submit-enquiry` deliver live emails automatically.
-- [ ] Add GoDaddy Webmail inbox rules filtering `[Auditing]`, `[Accounting]`, `[Secretarial]`, `[Advisory]`, and `[Others]` into matching team folders.
+- [ ] Add GoDaddy Webmail inbox rules filtering `[Multi-Service]` first, then `[Auditing]`, `[Accounting]`, `[Secretarial]`, `[Advisory]`, and `[Others]` into matching team folders.
 
 ## Completed Infrastructure & Engineering Milestones
+- [x] Configured live mail delivery on Vercel (`contact@apraudit.in`) alongside Runtime Cache IP/email rate limiting (`HTTP 429`), origin validation, and `[Multi-Service]` triage tagging.
 - [x] Provisioned Vercel Vite deployment (`https://apraudit.in/` + `www.apraudit.in`) with valid SSL and custom domains verified.
 - [x] Configured GoDaddy DNS (`@` `A`, `www` `CNAME`, `MX`, `SPF`) with `contact@apraudit.in` active on GoDaddy Professional Email.
 - [x] Organized all 6 HTML entrypoints under `src/pages/` (`index.html`, `platform.html`, `jurisdictions.html`, `services.html`, `requirements.html`, `contact.html`) with responsive popover nav and accessible validation (`src/ui/forms.ts`).
