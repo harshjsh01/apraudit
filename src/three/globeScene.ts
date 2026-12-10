@@ -282,27 +282,27 @@ export function initGlobeScene(prefersMotion: () => boolean): void {
       arcMat.opacity = 0.34;
       signalMat.color.setHex(0xe0f2fe);
     } else {
-      oceanMat.color.setHex(0xdce8f4);
-      gridMat.color.setHex(0x9fb8d4);
-      gridMat.opacity = 0.28;
-      landMat.color.setHex(0x163d66);
-      landMat.opacity = 0.62;
-      coastMat.color.setHex(0x0a1f33);
-      coastMat.opacity = 0.78;
-      atmosColor.setHex(0x2563eb);
-      atmosMat.uniforms.uIntensity.value = 0.32;
+      oceanMat.color.setHex(0xe8f0f8);
+      gridMat.color.setHex(0xb4c8de);
+      gridMat.opacity = 0.24;
+      landMat.color.setHex(0x6c8fb5);
+      landMat.opacity = 0.36;
+      coastMat.color.setHex(0x3a6491);
+      coastMat.opacity = 0.52;
+      atmosColor.setHex(0x60a5fa);
+      atmosMat.uniforms.uIntensity.value = 0.22;
       atmosMat.blending = THREE.NormalBlending;
-      starsMat.color.setHex(0x6483a3);
-      starsMat.opacity = 0.24;
+      starsMat.color.setHex(0x88a2bd);
+      starsMat.opacity = 0.2;
       hubFlareMat.color.setHex(0xb9812a);
       arcMat.color.setHex(0xb9812a);
-      arcMat.opacity = 0.45;
-      signalMat.color.setHex(0x0a1f33);
+      arcMat.opacity = 0.42;
+      signalMat.color.setHex(0x12314f);
     }
     atmosMat.needsUpdate = true;
   };
 
-  let userPaused = !prefersMotion();
+  let userPaused = false;
   let tabHidden = document.visibilityState === 'hidden';
   let rafId = 0;
   let clockT = 0;
@@ -342,8 +342,9 @@ export function initGlobeScene(prefersMotion: () => boolean): void {
     rafId = 0;
     if (userPaused || tabHidden) return;
 
-    baseRotY += 0.0016;
-    clockT = (clockT + 0.0032) % 1;
+    const fullMotion = prefersMotion();
+    baseRotY += fullMotion ? 0.0022 : 0.0007;
+    clockT = (clockT + (fullMotion ? 0.0034 : 0.0014)) % 1;
 
     for (const sig of signals) {
       const t = (clockT + sig.offset) % 1;
