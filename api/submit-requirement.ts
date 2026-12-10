@@ -10,7 +10,7 @@ import {
   sanitizeMultiline,
   sanitizeSingleLine,
   sendIntakeEmail,
-} from './_lib/intakeMailer';
+} from './_lib/intakeMailer.js';
 
 export async function POST(request: Request): Promise<Response> {
   const startedAt = performance.now();
