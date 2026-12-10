@@ -36,6 +36,24 @@ function formatCalendarDate(iso: string): string {
   return month ? `${day} ${month} ${year}` : iso.trim();
 }
 
+const MAX_FIRM_FILE_BYTES = 4 * 1024 * 1024;
+const ALLOWED_FIRM_EXT = /\.(pdf|ppt|pptx|doc|docx)$/i;
+
+function normalizeHttpUrl(raw: string): string {
+  const clean = raw.trim();
+  if (!clean) return '';
+  const candidate = /^https?:\/\//i.test(clean) ? clean : `https://${clean}`;
+  try {
+    const url = new URL(candidate);
+    if ((url.protocol !== 'http:' && url.protocol !== 'https:') || !url.hostname.includes('.')) {
+      return '';
+    }
+    return url.toString();
+  } catch {
+    return '';
+  }
+}
+
 export function initForms(prefersMotion: () => boolean): void {
   const formLoadedAt = Date.now();
   const announcer = document.createElement('div');
@@ -104,12 +122,26 @@ export function initForms(prefersMotion: () => boolean): void {
       return /^[^\s@]+@[^\s@]+\.[^\s@]{2,}$/.test(trimmed) && el.checkValidity();
     }
 
-    if (el instanceof HTMLInputElement && (el.id === 'cname' || el.id === 'name')) {
+    if (el instanceof HTMLInputElement && (el.id === 'cname' || el.id === 'name' || el.id === 'firm-contact')) {
       return /^[\p{L}\p{M} .'-]{2,100}$/u.test(trimmed);
+    }
+
+    if (el instanceof HTMLInputElement && el.type === 'url') {
+      return normalizeHttpUrl(trimmed).length > 0;
+    }
+
+    if (el instanceof HTMLInputElement && el.type === 'file') {
+      const file = el.files?.[0];
+      if (!file) return !el.required;
+      return ALLOWED_FIRM_EXT.test(file.name) && file.size > 0 && file.size <= MAX_FIRM_FILE_BYTES;
     }
 
     if (el instanceof HTMLInputElement && el.id === 'n') {
       return /^[1-9]\d*$/.test(trimmed) && el.checkValidity();
+    }
+
+    if (el instanceof HTMLInputElement && el.id === 'firm-exp') {
+      return /^(0|[1-9]\d{0,2})$/.test(trimmed) && Number(trimmed) <= 200;
     }
 
     if (el instanceof HTMLInputElement && el.type === 'tel') {
@@ -202,7 +234,11 @@ export function initForms(prefersMotion: () => boolean): void {
     'change',
     (e) => {
       const target = e.target as HTMLElement | null;
-      if (target?.matches('form input[type="checkbox"], form input[type="date"], form select')) {
+      if (
+        target?.matches(
+          'form input[type="checkbox"], form input[type="date"], form input[type="file"], form select'
+        )
+      ) {
         const ctrl = target as FormControl;
         ctrl.dataset.touched = 'true';
         syncFieldState(ctrl, true);
@@ -678,6 +714,234 @@ export function initForms(prefersMotion: () => boolean): void {
         );
       } finally {
         setSubmitting(submitBtn, false, 'Submitting requirement…', 'Submit requirement');
+      }
+    });
+  }
+
+  // International Audit & Advisory Firm Registration (firm-registration.html#firm-reg)
+  const firmForm = document.getElementById('firm-reg') as HTMLFormElement | null;
+  if (firmForm) {
+    const submitBtn = firmForm.querySelector<HTMLButtonElement>('button[type="submit"]');
+    const checkedFirmServices = (): string[] =>
+      Array.from(firmForm.querySelectorAll<HTMLInputElement>('input[name="firm_svc"]:checked')).map(
+        (x) => x.value
+      );
+
+    const firmNameInput = firmForm.elements.namedItem('firmName') as HTMLInputElement;
+    const countryInput = firmForm.elements.namedItem('country') as HTMLInputElement;
+    const websiteInput = firmForm.elements.namedItem('website') as HTMLInputElement;
+    const regionsInput = firmForm.elements.namedItem('otherJurisdictions') as HTMLInputElement;
+    const expInput = firmForm.elements.namedItem('experienceYears') as HTMLInputElement;
+    const sizeSelect = firmForm.elements.namedItem('teamSize') as HTMLSelectElement;
+    const licenseInput = firmForm.elements.namedItem('licensingBody') as HTMLInputElement;
+    const contactInput = firmForm.elements.namedItem('contactName') as HTMLInputElement;
+    const desigInput = firmForm.elements.namedItem('designation') as HTMLInputElement;
+    const emailInput = firmForm.elements.namedItem('email') as HTMLInputElement;
+    const phoneInput = firmForm.elements.namedItem('phone') as HTMLInputElement;
+    const fileInput = firmForm.elements.namedItem('profileFile') as HTMLInputElement;
+    const profileLinkInput = firmForm.elements.namedItem('profileLink') as HTMLInputElement;
+    const notesInput = firmForm.elements.namedItem('notes') as HTMLTextAreaElement;
+    const consentInput = document.getElementById('firm-consent') as HTMLInputElement;
+    const hpInput = firmForm.elements.namedItem('hp_company') as HTMLInputElement | null;
+
+    const sumFirmInfo = document.getElementById('summary-firm-info');
+    const sumFirmSvc = document.getElementById('summary-firm-services');
+    const sumFirmContact = document.getElementById('summary-firm-contact');
+    const sumFirmDoc = document.getElementById('summary-firm-doc');
+
+    bindCharCounter(notesInput, 'firm-notes-count', 2000);
+
+    const syncFirmSummary = () => {
+      const svcs = checkedFirmServices();
+      if (sumFirmSvc) sumFirmSvc.textContent = svcs.length ? svcs.join(', ') : 'None selected yet';
+
+      if (sumFirmInfo) {
+        const parts = [
+          firmNameInput.value.trim(),
+          countryInput.value.trim(),
+          expInput.value.trim() && `${expInput.value.trim()} yrs`,
+        ].filter(Boolean);
+        sumFirmInfo.textContent = parts.length ? parts.join(' • ') : 'Not entered yet';
+      }
+
+      if (sumFirmContact) {
+        const parts = [
+          contactInput.value.trim(),
+          emailInput.value.trim(),
+          phoneInput.value.trim(),
+        ].filter(Boolean);
+        sumFirmContact.textContent = parts.length ? parts.join(' • ') : 'Not entered yet';
+      }
+
+      if (sumFirmDoc) {
+        const file = fileInput.files?.[0];
+        const link = profileLinkInput.value.trim();
+        const parts: string[] = [];
+        if (file) {
+          const mb = file.size / (1024 * 1024);
+          parts.push(`${file.name} (${mb >= 1 ? `${mb.toFixed(2)} MB` : `${Math.max(1, Math.round(file.size / 1024))} KB`})`);
+        }
+        if (link) parts.push('Profile link added');
+        sumFirmDoc.textContent = parts.length ? parts.join(' • ') : 'Optional (not attached)';
+      }
+    };
+
+    firmForm.addEventListener('input', syncFirmSummary);
+    firmForm.addEventListener('change', syncFirmSummary);
+    syncFirmSummary();
+
+    const svcFieldset = document.getElementById('firm-svc-fieldset');
+    const svcError = document.getElementById('firm-svc-error');
+    const statusBox = document.getElementById('firm-status');
+
+    const syncFirmGroupError = () => {
+      const hasSvc = checkedFirmServices().length > 0;
+      svcFieldset?.classList.toggle('has-error', !hasSvc);
+      if (svcError) svcError.style.display = hasSvc ? 'none' : 'block';
+    };
+
+    firmForm.addEventListener('change', (e) => {
+      const target = e.target as HTMLInputElement | null;
+      if (target?.name === 'firm_svc' && svcFieldset?.classList.contains('has-error')) {
+        syncFirmGroupError();
+      }
+    });
+
+    firmForm.addEventListener('submit', async (e) => {
+      e.preventDefault();
+      const svcs = checkedFirmServices();
+      syncFirmGroupError();
+
+      const fieldsToCheck: FormControl[] = [
+        firmNameInput,
+        countryInput,
+        websiteInput,
+        regionsInput,
+        expInput,
+        licenseInput,
+        contactInput,
+        desigInput,
+        emailInput,
+        phoneInput,
+        fileInput,
+        profileLinkInput,
+        notesInput,
+        consentInput,
+      ];
+      fieldsToCheck.forEach((f) => syncFieldState(f, false, true));
+
+      const preSvcBad = [firmNameInput, countryInput, websiteInput, regionsInput, expInput, licenseInput].find(
+        (f) => !isFieldValid(f)
+      );
+      if (preSvcBad) {
+        preSvcBad.focus();
+        announceError(preSvcBad);
+        return;
+      }
+
+      if (!svcs.length) {
+        firmForm.querySelector<HTMLInputElement>('input[name="firm_svc"]')?.focus();
+        announcer.textContent = 'Please select at least one service your firm provides.';
+        return;
+      }
+
+      const firstBad = fieldsToCheck.find((f) => !isFieldValid(f));
+      if (firstBad) {
+        firstBad.focus();
+        announceError(firstBad);
+        return;
+      }
+
+      const normalizedWebsite = normalizeHttpUrl(websiteInput.value);
+      const normalizedLink = profileLinkInput.value.trim()
+        ? normalizeHttpUrl(profileLinkInput.value)
+        : '';
+
+      const fallbackSubject = `[APR-FIRM] [${countryInput.value.trim()}] ${firmNameInput.value.trim()}`;
+      const fallbackBody =
+        `FIRM REGISTRATION\n` +
+        `Firm / Company: ${firmNameInput.value.trim()}\n` +
+        `Primary Country: ${countryInput.value.trim()}\n` +
+        `Additional Jurisdictions: ${regionsInput.value.trim()}\n` +
+        `Website: ${normalizedWebsite || websiteInput.value.trim()}\n` +
+        `Years of Experience: ${expInput.value.trim()}\n` +
+        `Team Size: ${sizeSelect.value}\n` +
+        `Licensing Body: ${licenseInput.value.trim()}\n` +
+        `Services: ${svcs.join(', ')}\n` +
+        `Profile Link: ${normalizedLink}\n\n` +
+        `Notes:\n${notesInput.value.trim()}\n\n` +
+        `CONTACT\n` +
+        `Name: ${contactInput.value.trim()}\n` +
+        `Designation: ${desigInput.value.trim()}\n` +
+        `Email: ${emailInput.value.trim()}\n` +
+        `Phone: ${phoneInput.value.trim()}`;
+
+      const fd = new FormData();
+      fd.append('firmName', firmNameInput.value.trim());
+      fd.append('country', countryInput.value.trim());
+      fd.append('website', normalizedWebsite);
+      fd.append('otherJurisdictions', regionsInput.value.trim());
+      fd.append('experienceYears', expInput.value.trim());
+      fd.append('teamSize', sizeSelect.value);
+      fd.append('licensingBody', licenseInput.value.trim());
+      for (const s of svcs) fd.append('firm_svc', s);
+      fd.append('contactName', contactInput.value.trim());
+      fd.append('designation', desigInput.value.trim());
+      fd.append('email', emailInput.value.trim());
+      fd.append('phone', phoneInput.value.trim());
+      fd.append('profileLink', normalizedLink);
+      fd.append('notes', notesInput.value.trim());
+      fd.append('consent', consentInput.checked ? 'true' : 'false');
+      fd.append('hp_company', hpInput?.value || '');
+      fd.append('startedAt', String(formLoadedAt));
+      const selectedFile = fileInput.files?.[0];
+      if (selectedFile) {
+        fd.append('profileFile', selectedFile);
+      }
+
+      setSubmitting(submitBtn, true, 'Registering firm…', 'Register firm');
+
+      try {
+        const res = await fetch('/api/register-firm', {
+          method: 'POST',
+          body: fd,
+        });
+
+        const data = (await res.json().catch(() => ({}))) as ApiResult;
+
+        if (res.ok && data.ok) {
+          showDeliveredStatus(
+            statusBox,
+            'Firm registration received',
+            'Your firm profile has been sent directly to our partner team at contact@apraudit.in.',
+            data.referenceId
+          );
+          firmForm.reset();
+          notesInput.dispatchEvent(new Event('input'));
+          syncFirmSummary();
+          return;
+        }
+
+        if ((res.status === 400 || res.status === 413 || res.status === 429 || res.status === 403) && data.error) {
+          showErrorStatus(statusBox, data.error);
+          return;
+        }
+
+        showDraftStatus(
+          statusBox,
+          'Direct server email delivery is unavailable right now. Use "Copy email draft" or "Open email app" (and attach your profile if needed) to send to contact@apraudit.in:',
+          data.subject || fallbackSubject,
+          data.text || fallbackBody
+        );
+      } catch {
+        showDraftStatus(
+          statusBox,
+          'Could not reach the server right now. Use "Copy email draft" or "Open email app" to send to contact@apraudit.in:',
+          fallbackSubject,
+          fallbackBody
+        );
+      } finally {
+        setSubmitting(submitBtn, false, 'Registering firm…', 'Register firm');
       }
     });
   }

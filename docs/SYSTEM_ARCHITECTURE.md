@@ -7,7 +7,7 @@
 
 ## 1. Current Architecture (Vite + TypeScript + Three.js Multi-Page App)
 
-APR Audit is built as a **6-page Vite 6 + strict TypeScript Multi-Page Application (MPA)** compiled to `dist/` and deployed on Vercel (`https://apraudit.in/`).
+APR Audit is built as a **7-page Vite 6 + strict TypeScript Multi-Page Application (MPA)** compiled to `dist/` and deployed on Vercel (`https://apraudit.in/`).
 
 ```text
 +-----------------------------------------------------------------------------+
@@ -16,22 +16,22 @@ APR Audit is built as a **6-page Vite 6 + strict TypeScript Multi-Page Applicati
 |  index.html ──► platform.html ──► jurisdictions.html ──► services.html      |
 |      │                                                         │            |
 |      ├──► src/main.ts + src/styles/main.css (@view-transition) ◄┘           |
-|      ├──► src/three/globeScene.ts (Three.js #apr-bg-globe on all 6 pages)   |
+|      ├──► src/three/globeScene.ts (Three.js #apr-bg-globe on all 7 pages)   |
 |      ├──► src/data/countryFlags.ts (27 bundled 4:3 vector SVGs)             |
-|      └──► requirements.html / contact.html                                  |
+|      └──► requirements.html / firm-registration.html / contact.html         |
 |               │                                                             |
 |               ▼                                                             |
-|   POST /api/submit-requirement & /api/submit-enquiry (Vercel Functions)     |
+|   POST /api/submit-requirement, /api/register-firm, /api/submit-enquiry     |
 |               │                                                             |
 |               ▼                                                             |
-|   GoDaddy SMTP / Resend -> Labeled HTML Email ([APR-REQ]/[APR-ENQ])         |
+|   GoDaddy SMTP / Resend -> Labeled HTML Email ([APR-FIRM]/[APR-REQ]/[ENQ])  |
 |   (+ Copy Draft / mailto: fallback when server mail env is unset/offline)   |
 +-----------------------------------------------------------------------------+
 ```
 
 ### 1.1 Key Characteristics
-- **Multi-Page Rollup Build (`vite.config.ts`):** Sets `root: "src/pages"`, `publicDir: "public"`, and `outDir: "dist"` so all 6 HTML entrypoints (`src/pages/index.html`, `platform.html`, `jurisdictions.html`, `services.html`, `requirements.html`, `contact.html`) stay cleanly organized outside the repo root while compiling flat into `dist/` under `tsc --noEmit && vite build`.
-- **Code-Split Three.js Full-Page Background Scene:** `src/three/globeScene.ts` renders an unframed, fixed full-viewport auto-rotating 3D Earth (`#apr-bg-globe`) behind all 6 pages using Natural Earth 110m dot-matrix land and coastline points (`src/data/earthDots.ts`: 15,896 land + 4,416 coast dots), a solid ocean occlusion sphere, custom Fresnel atmosphere shader, gold/cyan audit-network arcs, scroll-linked parallax tilt, gentle rotation under `prefers-reduced-motion: reduce`, and a footer Pause/Play toggle (`#globe-toggle`).
+- **Multi-Page Rollup Build (`vite.config.ts`):** Sets `root: "src/pages"`, `publicDir: "public"`, and `outDir: "dist"` so all 7 HTML entrypoints (`src/pages/index.html`, `platform.html`, `jurisdictions.html`, `services.html`, `requirements.html`, `firm-registration.html`, `contact.html`) stay cleanly organized outside the repo root while compiling flat into `dist/` under `tsc --noEmit && vite build`.
+- **Code-Split Three.js Full-Page Background Scene:** `src/three/globeScene.ts` renders an unframed, fixed full-viewport auto-rotating 3D Earth (`#apr-bg-globe`) behind all 7 pages using Natural Earth 110m dot-matrix land and coastline points (`src/data/earthDots.ts`: 15,896 land + 4,416 coast dots), a solid ocean occlusion sphere, custom Fresnel atmosphere shader, gold/cyan audit-network arcs, scroll-linked parallax tilt, gentle rotation under `prefers-reduced-motion: reduce`, and a footer Pause/Play toggle (`#globe-toggle`).
 - **System Light/Dark Theme + Sun/Moon Toggle:** Uses `<meta name="color-scheme" content="light dark" />` with an inline FOUC-prevention script, CSS `:root:has(> head > meta[name="color-scheme"])` rules, `light-dark()` + `@media (prefers-color-scheme: dark)` fallbacks, a two-state header Sun/Moon `#theme-toggle` button (`localStorage`), radial `--hero-halo` reading scrims for Light-mode legibility, and live Three.js theme palette updates.
 - **Bundled Vector Country Flags (`src/data/countryFlags.ts`):** Imports only the 27 featured 4:3 SVG flags from `flag-icons` (inlined via Vite or emitted as local hashed SVGs) and mounts decorative `<span class="country-flag" aria-hidden="true">` icons on jurisdiction pills (`jurisdictions.html`) and country checkboxes (`requirements.html`).
 - **Native Browser Primitives:** Cross-document `@view-transition`, scroll-driven CSS reveals, native `<details>`/`<summary>` accordions, and a single-tree `<nav>` (`ResizeObserver`) switching smoothly between inline links and an anchored `popover="auto"` menu.

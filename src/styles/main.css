@@ -1492,6 +1492,84 @@ textarea {
   cursor: wait;
 }
 
+.req-mark {
+  color: var(--danger);
+  font-weight: 700;
+}
+
+.partner-callout {
+  margin: 18px 0 0;
+  padding: 12px 16px;
+  border-radius: 10px;
+  border: 1px solid var(--line);
+  background: var(--surface);
+  backdrop-filter: blur(10px);
+  color: var(--muted);
+  font-size: 0.92rem;
+  box-shadow: var(--shadow-sm);
+}
+
+.partner-callout strong {
+  color: var(--heading);
+}
+
+.partner-callout a {
+  color: var(--gold-bright);
+  font-weight: 600;
+  text-decoration: none;
+  white-space: nowrap;
+}
+
+.partner-callout a:hover {
+  text-decoration: underline;
+}
+
+.role-switch {
+  display: flex;
+  flex-wrap: wrap;
+  align-items: center;
+  justify-content: space-between;
+  gap: 14px;
+  margin-bottom: 24px;
+  padding: 14px 18px;
+  border-radius: 12px;
+  border: 1px solid var(--line);
+  background: var(--surface);
+  backdrop-filter: blur(12px);
+  font-size: 0.94rem;
+  color: var(--ink);
+  box-shadow: var(--shadow-sm);
+}
+
+.role-switch strong {
+  color: var(--heading);
+}
+
+input[type="file"] {
+  padding: 8px 12px;
+  font-size: 0.9rem;
+  cursor: pointer;
+}
+
+input[type="file"]::file-selector-button {
+  margin-inline-end: 12px;
+  padding: 8px 14px;
+  border: 1px solid var(--line);
+  border-radius: 6px;
+  background: var(--surface-alt);
+  color: var(--heading);
+  font: inherit;
+  font-size: 0.86rem;
+  font-weight: 600;
+  cursor: pointer;
+  transition: border-color 0.15s ease, background-color 0.15s ease;
+}
+
+input[type="file"]::file-selector-button:hover {
+  border-color: var(--gold-bright);
+  background: var(--goldsoft);
+}
+
 .draft-status {
   margin-top: 12px;
   padding: 16px 18px;

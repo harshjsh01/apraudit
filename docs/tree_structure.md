@@ -23,9 +23,10 @@ apraudit-website/
 ├── vercel.json                # Vercel route config and security headers
 ├── api/                       # Node.js Vercel Functions for automated form delivery
 │   ├── _lib/
-│   │   └── intakeMailer.ts    # GoDaddy SMTP / Resend transport, Ref IDs & HTML triage email builder
+│   │   └── intakeMailer.ts    # GoDaddy SMTP / Resend transport, attachments & rate limits
 │   ├── submit-requirement.ts  # POST /api/submit-requirement ([APR-REQ] tagged intake + metric())
-│   └── submit-enquiry.ts      # POST /api/submit-enquiry ([APR-ENQ] tagged enquiry + metric())
+│   ├── submit-enquiry.ts      # POST /api/submit-enquiry ([APR-ENQ] tagged enquiry + metric())
+│   └── register-firm.ts       # POST /api/register-firm ([APR-FIRM] multipart + <= 4 MB deck)
 ├── public/
 │   ├── favicon.svg            # Navy/gold APR SVG favicon
 │   ├── robots.txt             # Search crawler directives and sitemap pointer
@@ -33,12 +34,13 @@ apraudit-website/
 ├── src/
 │   ├── main.ts                # Entrypoint (code-splits Three.js globeScene for #apr-bg-globe)
 │   ├── vite-env.d.ts          # Vite client asset type declarations (.svg imports)
-│   ├── pages/                 # 6 HTML page entrypoints (output flat into dist/)
-│   │   ├── index.html         # Overview page with 3D Earth backdrop, A-P-R-Audit & FYE helper
+│   ├── pages/                 # 7 HTML page entrypoints (output flat into dist/)
+│   │   ├── index.html         # Overview page with 3D Earth backdrop, A-P-R-Audit & partner link
 │   │   ├── platform.html      # 4-step workflow, corporate/firm tabs & FAQ accordion
 │   │   ├── jurisdictions.html # Regional filter, search & vector flags for 27+ jurisdictions
 │   │   ├── services.html      # 7 service lines with multi-service bundle launcher
-│   │   ├── requirements.html  # Structured intake form, country flags & sticky summary sidebar
+│   │   ├── requirements.html  # Structured corporate intake form, country flags & live summary
+│   │   ├── firm-registration.html # International firm registration, vetting & <= 4 MB PPT/PDF upload
 │   │   └── contact.html       # General enquiry form, Mumbai office & Legal/Privacy
 │   ├── data/
 │   │   ├── aprData.ts         # Strongly typed globe hubs and APR deadline copy

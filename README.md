@@ -4,7 +4,7 @@ Multi-page **Vite + TypeScript + Three.js** business website for **APR Audit** (
 
 ## Key Features
 
-- **6 Dedicated Pages:** Overview (`index.html`), Platform & FAQ (`platform.html`), Jurisdictions Explorer (`jurisdictions.html`), Services & Bundle Builder (`services.html`), Requirement Intake (`requirements.html`), and Contact & Legal (`contact.html`).
+- **7 Dedicated Pages:** Overview (`index.html`), Platform & FAQ (`platform.html`), Jurisdictions Explorer (`jurisdictions.html`), Services & Bundle Builder (`services.html`), Corporate Requirement Intake (`requirements.html`), International Firm Registration (`firm-registration.html`), and Contact & Legal (`contact.html`).
 - **Full-Viewport 3D Earth Background:** Interactive Three.js WebGL dot-matrix Earth (`20,312` Natural Earth 110m points across land & coastlines), auto-rotating by default with drag/scroll parallax and a footer Pause/Play toggle (`#globe-toggle`).
 - **System Light/Dark Mode + Sun/Moon Toggle:** Automatically follows system `prefers-color-scheme`, supports manual header override via `#theme-toggle`, and synchronizes both CSS semantic tokens and the live Three.js globe palette.
 - **27+ Featured Jurisdictions with Bundled Vector Flags:** Official 4:3 SVG flags bundled locally via `flag-icons` on both country filter pills (`jurisdictions.html`) and requirement checkboxes (`requirements.html`).
@@ -15,9 +15,10 @@ Multi-page **Vite + TypeScript + Three.js** business website for **APR Audit** (
 .
 ├── AGENTS.md                   # Master AI agent guide, conventions, and workflows
 ├── api/                        # Vercel Functions (Node.js runtime) for direct email delivery
-│   ├── _lib/intakeMailer.ts    # Nodemailer/Resend transport, HTML triage template & tag helper
+│   ├── _lib/intakeMailer.ts    # Nodemailer/Resend transport, attachments, rate limits & tags
 │   ├── submit-requirement.ts   # POST /api/submit-requirement handler + Custom Metrics
-│   └── submit-enquiry.ts       # POST /api/submit-enquiry handler + Custom Metrics
+│   ├── submit-enquiry.ts       # POST /api/submit-enquiry handler + Custom Metrics
+│   └── register-firm.ts        # POST /api/register-firm multipart handler + <= 4 MB deck upload
 ├── package.json                # Vite, TypeScript, Three.js, @vercel/functions, nodemailer, flag-icons
 ├── tsconfig.json               # Strict TypeScript configuration
 ├── vite.config.ts              # Multi-page Rollup config (root: src/pages -> dist/)
@@ -29,12 +30,13 @@ Multi-page **Vite + TypeScript + Three.js** business website for **APR Audit** (
 ├── src/
 │   ├── main.ts                 # Shared entrypoint (lazy-loads Three.js globe when #apr-bg-globe exists)
 │   ├── vite-env.d.ts           # Vite client asset type declarations (.svg imports)
-│   ├── pages/                  # 6 Multi-Page HTML entrypoints (output flat to dist/)
-│   │   ├── index.html          # Overview, A-P-R-Audit model, FYE deadline helper & hub cards
+│   ├── pages/                  # 7 Multi-Page HTML entrypoints (output flat to dist/)
+│   │   ├── index.html          # Overview, A-P-R-Audit model, FYE deadline helper & partner CTA
 │   │   ├── platform.html       # 4-step workflow, corporate/audit-firm tabs, and FAQ accordion
 │   │   ├── jurisdictions.html  # Regional filter, search & vector flags for 27+ jurisdictions
 │   │   ├── services.html       # 7 overseas entity service lines with multi-service bundle builder
-│   │   ├── requirements.html   # Structured intake form, country flags & sticky live summary
+│   │   ├── requirements.html   # Structured corporate intake, country flags & live summary
+│   │   ├── firm-registration.html # International audit/advisory firm onboarding & <= 4 MB upload
 │   │   └── contact.html        # General enquiries form, Mumbai office details, and Legal/Privacy
 │   ├── data/
 │   │   ├── aprData.ts          # Typed domain constants (globe hubs & APR deadline guidance)

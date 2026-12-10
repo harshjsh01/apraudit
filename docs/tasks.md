@@ -24,7 +24,7 @@
 - [x] **TASK-156:** Configure GoDaddy DNS (`@` `A`, `www` `CNAME`, `MX`, `SPF`), verify SSL/custom domains on Vercel (`misconfigured: false`), and switch Vercel project to Vite (`dist/`).
 - [x] **TASK-157:** Render full-viewport auto-rotating 20,312-dot Natural Earth Three.js Earth backdrop (`#apr-bg-globe`) with system Light/Dark detection, Sun/Moon `#theme-toggle`, Light-mode `--hero-halo` contrast improvements, and reduced-motion gentle rotation.
 - [x] **TASK-158:** Bundle 27 official 4:3 SVG country flags (`flag-icons` + `src/data/countryFlags.ts`) on `jurisdictions.html` pills and `requirements.html` jurisdiction checkboxes, and sync documentation (`README.md`, `AGENTS.md`, `docs/*`).
-- [ ] **TASK-159:** Replace footer legal entity placeholder across all 6 HTML pages with client-provided registration details and confirm SLA copy (`2 Working Days`).
+- [ ] **TASK-159:** Replace footer legal entity placeholder across all 7 HTML pages with client-provided registration details and confirm SLA copy (`2 Working Days`).
 
 ---
 
@@ -34,4 +34,6 @@
 - [x] **TASK-203:** Extract application JS into typed ES modules compiled by Vite (`src/`).
 - [x] **TASK-204:** Add structured `[APR-REQ]` / `[APR-ENQ]` subject tags, HTML triage tables, custom `X-APR-*` headers, `Reply-To`, honeypot spam trap, and Vercel Custom Metrics (`@vercel/functions`).
 - [x] **TASK-205:** Document new serverless routes in `docs/API_SPEC.md` and update `docs/SYSTEM_ARCHITECTURE.md` and `docs/SECURITY.md`.
-- [ ] **TASK-206:** Add `SMTP_PASS` (or `RESEND_API_KEY`) as a Vercel Secret environment variable and add GoDaddy Webmail filter rules on `[APR-REQ]` / `[APR-ENQ]`.
+- [x] **TASK-206:** Add `SMTP_PASS` on Vercel, Runtime Cache IP/email rate limiting (`HTTP 429`), Origin check, fast-bot guard, calendar date pickers, positive-integer bounds, and `[Multi-Service]` inbox segmentation.
+- [x] **TASK-207:** Add `src/pages/firm-registration.html` & `POST /api/register-firm` (`multipart/form-data`, `<= 4 MB` profile deck attachment, `[APR-FIRM]` folder tag, shareable link option, and partner callouts on Overview/Platform/Requirements).
+- [ ] **TASK-208:** Configure GoDaddy Webmail filter rules (`[APR-FIRM]` → `Firm Registrations`, `[Multi-Service]` → `Multi-Service`, plus `[Auditing]`, `[Accounting]`, `[Secretarial]`, `[Advisory]`, `[Others]`).

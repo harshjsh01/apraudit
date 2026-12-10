@@ -1,0 +1,584 @@
+<!DOCTYPE html>
+<html lang="en">
+  <head>
+    <meta charset="utf-8" />
+    <meta name="viewport" content="width=device-width, initial-scale=1" />
+    <meta name="color-scheme" content="light dark" />
+    <script>
+      try {
+        document.querySelector('meta[name="color-scheme"]').content =
+          localStorage.getItem('color-scheme') ?? 'light dark';
+      } catch (_) {}
+    </script>
+    <title>Register your audit or advisory firm | APR Audit</title>
+    <meta
+      name="description"
+      content="If you are an international audit or advisory firm providing audit, advisory, secretarial or valuation services in Mauritius or other countries, register with APR Audit."
+    />
+    <link rel="canonical" href="https://apraudit.in/firm-registration.html" />
+    <link rel="icon" href="/favicon.svg" type="image/svg+xml" />
+    <meta property="og:title" content="Register your audit or advisory firm | APR Audit" />
+    <meta
+      property="og:description"
+      content="Empanel your audit or advisory firm with APR Audit across Mauritius and global jurisdictions."
+    />
+    <meta property="og:url" content="https://apraudit.in/firm-registration.html" />
+    <meta property="og:type" content="website" />
+    <meta name="theme-color" content="#0a1f33" />
+    <script type="module" src="../main.ts"></script>
+  </head>
+  <body>
+    <div class="bg-globe-layer" aria-hidden="true">
+      <canvas id="apr-bg-globe"></canvas>
+    </div>
+    <div class="scroll-progress" aria-hidden="true"></div>
+
+    <header class="site-header">
+      <div class="wrap header-inner">
+        <a class="brand" href="index.html">
+          <span class="brand-mark" aria-hidden="true">APR</span>
+          <span>APR<span class="dot">.</span>Audit</span>
+        </a>
+
+        <div class="header-actions">
+          <nav class="site-nav" aria-label="Primary">
+            <button
+              class="menu-button"
+              type="button"
+              popovertarget="site-menu"
+              popovertargetaction="toggle"
+              aria-controls="site-menu"
+            >
+              <svg width="18" height="18" viewBox="0 0 24 24" fill="none" aria-hidden="true">
+                <path
+                  d="M4 7h16M4 12h16M4 17h16"
+                  stroke="currentColor"
+                  stroke-width="2"
+                  stroke-linecap="round"
+                />
+              </svg>
+              <span>Menu</span>
+            </button>
+
+            <ul id="site-menu" class="site-menu" popover="auto">
+              <li><a href="index.html">Overview</a></li>
+              <li><a href="platform.html">Platform</a></li>
+              <li><a href="jurisdictions.html">Jurisdictions</a></li>
+              <li><a href="services.html">Services</a></li>
+              <li><a href="firm-registration.html" aria-current="page">Register firm</a></li>
+              <li><a href="contact.html">Contact</a></li>
+              <li><a class="cta" href="requirements.html">Submit requirement</a></li>
+            </ul>
+          </nav>
+
+          <button id="theme-toggle" class="theme-toggle" type="button">
+            <span class="when-dark">
+              <svg width="18" height="18" viewBox="0 0 24 24" fill="none" aria-hidden="true">
+                <circle cx="12" cy="12" r="4" stroke="currentColor" stroke-width="2" />
+                <path
+                  d="M12 2v2M12 20v2M4.93 4.93l1.41 1.41M17.66 17.66l1.41 1.41M2 12h2M20 12h2M6.34 17.66l-1.41 1.41M19.07 4.93l-1.41 1.41"
+                  stroke="currentColor"
+                  stroke-width="2"
+                  stroke-linecap="round"
+                />
+              </svg>
+              <span class="visually-hidden">Switch to light theme</span>
+            </span>
+            <span class="when-light">
+              <svg width="18" height="18" viewBox="0 0 24 24" fill="none" aria-hidden="true">
+                <path
+                  d="M21 12.79A9 9 0 1 1 11.21 3 7 7 0 0 0 21 12.79Z"
+                  stroke="currentColor"
+                  stroke-width="2"
+                  stroke-linecap="round"
+                  stroke-linejoin="round"
+                />
+              </svg>
+              <span class="visually-hidden">Switch to dark theme</span>
+            </span>
+          </button>
+        </div>
+      </div>
+    </header>
+
+    <main id="top">
+      <section class="page-hero">
+        <div class="wrap">
+          <div class="breadcrumb">
+            <a href="index.html">Overview</a>
+            <span aria-hidden="true">/</span>
+            <span>Firm registration</span>
+          </div>
+          <div class="eyebrow">Audit &amp; advisory partner empanelment</div>
+          <h1>Partner with APR Audit in your jurisdiction.</h1>
+          <p class="lead">
+            If you are an audit or advisory firm providing audit, advisory, secretarial or valuation
+            services, located in Mauritius or other countries, register your firm below. APR Audit
+            handles intake and processing on your behalf so your firm can focus on issuing the
+            report.
+          </p>
+        </div>
+      </section>
+
+      <section>
+        <div class="wrap">
+          <div class="role-switch" role="note">
+            <span>
+              <strong>Indian corporate or resident investor?</strong> Looking to assign an audit or
+              advisory firm for an overseas entity?
+            </span>
+            <a class="btn subtle" href="requirements.html">Submit requirement →</a>
+          </div>
+
+          <div class="req-shell">
+            <form
+              id="firm-reg"
+              method="post"
+              action="/api/register-firm"
+              enctype="multipart/form-data"
+              novalidate
+            >
+              <div class="hp-field" aria-hidden="true">
+                <label for="firm-hp">Leave blank</label>
+                <input
+                  id="firm-hp"
+                  name="hp_company"
+                  type="text"
+                  tabindex="-1"
+                  autocomplete="off"
+                />
+              </div>
+
+              <h3 style="margin: 0">Firm profile</h3>
+
+              <div class="row">
+                <div class="field">
+                  <label for="firm-name">
+                    Firm / company name <span class="req-mark" aria-hidden="true">*</span>
+                  </label>
+                  <input
+                    id="firm-name"
+                    name="firmName"
+                    autocomplete="organization"
+                    required
+                    minlength="2"
+                    maxlength="150"
+                    placeholder="e.g. Apex Chartered Accountants"
+                    data-error="firm-name-error"
+                  />
+                  <span id="firm-name-error" class="error-msg">
+                    Please enter your firm or company name (2–150 characters).
+                  </span>
+                </div>
+
+                <div class="field">
+                  <label for="firm-country">
+                    Primary country / jurisdiction
+                    <span class="req-mark" aria-hidden="true">*</span>
+                  </label>
+                  <input
+                    id="firm-country"
+                    name="country"
+                    required
+                    minlength="2"
+                    maxlength="80"
+                    list="firm-countries"
+                    placeholder="e.g. Mauritius, UAE, UK, Singapore"
+                    data-error="firm-country-error"
+                  />
+                  <datalist id="firm-countries">
+                    <option value="Mauritius"></option>
+                    <option value="Australia"></option>
+                    <option value="Belgium"></option>
+                    <option value="Brazil"></option>
+                    <option value="Canada"></option>
+                    <option value="China"></option>
+                    <option value="France"></option>
+                    <option value="Germany"></option>
+                    <option value="Hong Kong"></option>
+                    <option value="Indonesia"></option>
+                    <option value="Ireland"></option>
+                    <option value="Korea"></option>
+                    <option value="Malaysia"></option>
+                    <option value="Netherlands"></option>
+                    <option value="New Zealand"></option>
+                    <option value="Norway"></option>
+                    <option value="Philippines"></option>
+                    <option value="Saudi Arabia"></option>
+                    <option value="Singapore"></option>
+                    <option value="Spain"></option>
+                    <option value="Sri Lanka"></option>
+                    <option value="Sweden"></option>
+                    <option value="Switzerland"></option>
+                    <option value="UAE"></option>
+                    <option value="UK"></option>
+                    <option value="USA"></option>
+                    <option value="Vietnam"></option>
+                  </datalist>
+                  <span id="firm-country-error" class="error-msg">
+                    Please enter your primary country or jurisdiction (2–80 characters).
+                  </span>
+                </div>
+              </div>
+
+              <div class="row">
+                <div class="field">
+                  <label for="firm-url">
+                    Company website <span class="req-mark" aria-hidden="true">*</span>
+                  </label>
+                  <input
+                    id="firm-url"
+                    name="website"
+                    type="url"
+                    required
+                    maxlength="200"
+                    placeholder="https://www.yourfirm.com"
+                    data-error="firm-url-error"
+                  />
+                  <span id="firm-url-error" class="error-msg">
+                    Please enter a valid company website URL (e.g. https://www.yourfirm.com).
+                  </span>
+                </div>
+
+                <div class="field">
+                  <label for="firm-regions">Additional jurisdictions covered</label>
+                  <input
+                    id="firm-regions"
+                    name="otherJurisdictions"
+                    maxlength="200"
+                    placeholder="e.g. Seychelles, DIFC, Jersey"
+                    data-error="firm-regions-error"
+                  />
+                  <span id="firm-regions-error" class="error-msg">
+                    Please keep additional jurisdictions within 200 characters.
+                  </span>
+                </div>
+              </div>
+
+              <div class="row">
+                <div class="field">
+                  <label for="firm-exp">Years of experience</label>
+                  <input
+                    id="firm-exp"
+                    name="experienceYears"
+                    type="number"
+                    min="0"
+                    max="200"
+                    step="1"
+                    inputmode="numeric"
+                    placeholder="e.g. 12"
+                    data-error="firm-exp-error"
+                  />
+                  <span id="firm-exp-error" class="error-msg">
+                    Please enter a whole number of years (0–200).
+                  </span>
+                </div>
+
+                <div class="field">
+                  <label for="firm-size">Firm / team size</label>
+                  <select id="firm-size" name="teamSize">
+                    <option value="">Select team size (optional)</option>
+                    <option value="1–5 professionals">1–5 professionals</option>
+                    <option value="6–20 professionals">6–20 professionals</option>
+                    <option value="21–50 professionals">21–50 professionals</option>
+                    <option value="50+ professionals">50+ professionals</option>
+                  </select>
+                </div>
+              </div>
+
+              <div class="field">
+                <label for="firm-license">Professional licensing / regulatory body</label>
+                <input
+                  id="firm-license"
+                  name="licensingBody"
+                  maxlength="140"
+                  placeholder="e.g. MIPA (Mauritius), ICAEW, ACCA, AICPA"
+                  data-error="firm-license-error"
+                />
+                <span id="firm-license-error" class="error-msg">
+                  Please keep licensing details within 140 characters.
+                </span>
+              </div>
+
+              <fieldset id="firm-svc-fieldset">
+                <legend>
+                  Services your firm provides <span class="req-mark" aria-hidden="true">*</span>
+                </legend>
+                <div class="checks">
+                  <label>
+                    <input type="checkbox" name="firm_svc" value="APR audit and reporting" />
+                    Statutory / APR audit
+                  </label>
+                  <label>
+                    <input type="checkbox" name="firm_svc" value="Accounting" />
+                    Accounting &amp; bookkeeping
+                  </label>
+                  <label>
+                    <input type="checkbox" name="firm_svc" value="Tax filing" />
+                    Tax filing
+                  </label>
+                  <label>
+                    <input type="checkbox" name="firm_svc" value="Local VAT filing" />
+                    Local VAT filing
+                  </label>
+                  <label>
+                    <input type="checkbox" name="firm_svc" value="Secretarial services" />
+                    Secretarial services
+                  </label>
+                  <label>
+                    <input type="checkbox" name="firm_svc" value="Directorship services" />
+                    Directorship services
+                  </label>
+                  <label>
+                    <input type="checkbox" name="firm_svc" value="Valuation" />
+                    Valuation
+                  </label>
+                  <label>
+                    <input type="checkbox" name="firm_svc" value="Advisory" />
+                    Advisory
+                  </label>
+                  <label>
+                    <input type="checkbox" name="firm_svc" value="Other" />
+                    Other
+                  </label>
+                </div>
+                <span id="firm-svc-error" class="error-msg" style="margin-top: 4px">
+                  Please select at least one service your firm provides.
+                </span>
+              </fieldset>
+
+              <h3 style="margin-top: 10px">Primary contact person</h3>
+
+              <div class="row">
+                <div class="field">
+                  <label for="firm-contact">
+                    Person's name <span class="req-mark" aria-hidden="true">*</span>
+                  </label>
+                  <input
+                    id="firm-contact"
+                    name="contactName"
+                    autocomplete="name"
+                    required
+                    minlength="2"
+                    maxlength="100"
+                    data-error="firm-contact-error"
+                  />
+                  <span id="firm-contact-error" class="error-msg">
+                    Please enter the contact person's name (letters only, 2–100 characters).
+                  </span>
+                </div>
+
+                <div class="field">
+                  <label for="firm-desig">Designation</label>
+                  <input
+                    id="firm-desig"
+                    name="designation"
+                    autocomplete="organization-title"
+                    minlength="2"
+                    maxlength="100"
+                    placeholder="e.g. Managing Partner"
+                    data-error="firm-desig-error"
+                  />
+                  <span id="firm-desig-error" class="error-msg">
+                    Designation must be 2–100 characters.
+                  </span>
+                </div>
+              </div>
+
+              <div class="row">
+                <div class="field">
+                  <label for="firm-email">
+                    Email ID <span class="req-mark" aria-hidden="true">*</span>
+                  </label>
+                  <input
+                    id="firm-email"
+                    name="email"
+                    type="email"
+                    autocomplete="email"
+                    required
+                    maxlength="254"
+                    data-error="firm-email-error"
+                  />
+                  <span id="firm-email-error" class="error-msg">
+                    Please enter a valid firm email address.
+                  </span>
+                </div>
+
+                <div class="field">
+                  <label for="firm-phone">
+                    Contact number / mobile <span class="req-mark" aria-hidden="true">*</span>
+                  </label>
+                  <input
+                    id="firm-phone"
+                    name="phone"
+                    type="tel"
+                    autocomplete="tel"
+                    required
+                    minlength="7"
+                    maxlength="20"
+                    placeholder="e.g. +230 5123 4567"
+                    data-error="firm-phone-error"
+                  />
+                  <span id="firm-phone-error" class="error-msg">
+                    Please enter a valid contact number (7–20 digits, e.g. +230 5123 4567).
+                  </span>
+                </div>
+              </div>
+
+              <h3 style="margin-top: 10px">Profile deck &amp; practice notes</h3>
+
+              <div class="row">
+                <div class="field">
+                  <label for="firm-file">Company profile or PPT upload (max 4 MB)</label>
+                  <input
+                    id="firm-file"
+                    name="profileFile"
+                    type="file"
+                    accept=".pdf,.ppt,.pptx,.doc,.docx"
+                    aria-describedby="firm-file-hint"
+                    data-error="firm-file-error"
+                  />
+                  <span id="firm-file-hint" class="note">
+                    Optional. PDF, PPT, PPTX, DOC or DOCX up to 4 MB. Larger deck? Share a link next
+                    to this field.
+                  </span>
+                  <span id="firm-file-error" class="error-msg">
+                    File must be PDF, PPT, PPTX, DOC or DOCX under 4 MB.
+                  </span>
+                </div>
+
+                <div class="field">
+                  <label for="firm-link">Or share profile / brochure link</label>
+                  <input
+                    id="firm-link"
+                    name="profileLink"
+                    type="url"
+                    maxlength="300"
+                    placeholder="https://drive.google.com/... or website PDF URL"
+                    data-error="firm-link-error"
+                  />
+                  <span id="firm-link-error" class="error-msg">
+                    Please enter a valid URL starting with https:// or a domain name.
+                  </span>
+                </div>
+              </div>
+
+              <div class="field">
+                <label for="firm-notes">Brief overview of experience (optional)</label>
+                <textarea
+                  id="firm-notes"
+                  name="notes"
+                  maxlength="2000"
+                  placeholder="Key client sectors, regulatory credentials, cross-border Indian subsidiary audit experience"
+                  aria-describedby="firm-notes-count"
+                  data-error="firm-notes-error"
+                ></textarea>
+                <div class="field-meta">
+                  <span id="firm-notes-error" class="error-msg">
+                    Please enter up to 2,000 characters.
+                  </span>
+                  <span id="firm-notes-count" class="note char-count">0 / 2,000</span>
+                </div>
+              </div>
+
+              <div class="field">
+                <label class="consent">
+                  <input type="checkbox" id="firm-consent" required data-error="firm-consent-error" />
+                  <span>
+                    I confirm the details above are accurate and agree that APR Audit may review and
+                    contact our firm regarding empanelment.
+                    <span class="req-mark" aria-hidden="true">*</span>
+                  </span>
+                </label>
+                <span id="firm-consent-error" class="error-msg">
+                  Please tick the consent box to continue.
+                </span>
+              </div>
+
+              <div>
+                <button class="btn gold" type="submit">Register firm</button>
+                <p class="note" style="margin: 12px 0 0">
+                  Your firm registration is delivered directly to our partner team at
+                  contact@apraudit.in with a tracking reference.
+                </p>
+                <div
+                  id="firm-status"
+                  class="draft-status"
+                  role="status"
+                  aria-live="polite"
+                  hidden
+                ></div>
+              </div>
+            </form>
+
+            <aside class="summary-card" aria-label="Live firm registration summary">
+              <div class="eyebrow" style="margin-bottom: 6px">Live Summary</div>
+              <h3 style="margin-bottom: 4px">Your firm application</h3>
+              <p class="note" style="margin: 0">
+                Updates automatically as you fill out your practice profile.
+              </p>
+              <ul class="summary-list">
+                <li>
+                  <strong>Firm &amp; Country</strong>
+                  <span id="summary-firm-info">Not entered yet</span>
+                </li>
+                <li>
+                  <strong>Services Provided</strong>
+                  <span id="summary-firm-services">None selected yet</span>
+                </li>
+                <li>
+                  <strong>Primary Contact</strong>
+                  <span id="summary-firm-contact">Not entered yet</span>
+                </li>
+                <li>
+                  <strong>Profile Attachment / Link</strong>
+                  <span id="summary-firm-doc">Optional (not attached)</span>
+                </li>
+              </ul>
+              <div class="notice" style="margin-top: 18px; padding: 14px 16px; font-size: 0.86rem">
+                Mandatory fields are marked with <strong>*</strong>. Both a 4 MB deck upload and a
+                shareable profile link are optional.
+              </div>
+            </aside>
+          </div>
+        </div>
+      </section>
+    </main>
+
+    <footer>
+      <div class="wrap">
+        <div class="grid split2">
+          <div>
+            <h4>APR Audit</h4>
+            <p style="margin: 0 0 0.6em">
+              Advising &middot; Processing accounts &middot; Reporting &middot; Audit
+            </p>
+            <p style="margin: 0">[Legal entity name and registration details to be inserted here]</p>
+            <div class="footer-links">
+              <a href="index.html">Overview</a>
+              <a href="platform.html">Platform &amp; FAQ</a>
+              <a href="jurisdictions.html">Jurisdictions</a>
+              <a href="services.html">Services</a>
+              <a href="requirements.html">Submit Requirement</a>
+              <a href="contact.html#legal">Disclaimer &amp; Privacy</a>
+            </div>
+          </div>
+          <div>
+            <h4>Contact</h4>
+            <p style="margin: 0">
+              <a href="mailto:contact@apraudit.in">contact@apraudit.in</a>
+              <br />
+              Mumbai, India
+            </p>
+          </div>
+        </div>
+        <div class="footer-bottom">
+          <p style="margin: 0">
+            &copy; <span id="yr">2026</span> APR Audit. All rights reserved.
+          </p>
+          <button id="globe-toggle" class="globe-toggle" type="button">Pause globe</button>
+        </div>
+      </div>
+    </footer>
+  </body>
+</html>

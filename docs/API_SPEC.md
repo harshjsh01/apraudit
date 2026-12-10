@@ -13,6 +13,7 @@ Form submissions on `apraudit.in` are handled by Node.js Vercel Functions under 
 | :--- | :--- | :--- |
 | `POST /api/submit-requirement` | `src/pages/requirements.html` | Validates structured requirement intake, generates `APR-YYYY-RXXXXX`, builds labeled HTML email, delivers to `contact@apraudit.in`. |
 | `POST /api/submit-enquiry` | `src/pages/contact.html` | Validates general enquiries, generates `APR-YYYY-EXXXXX`, builds labeled HTML email, delivers to `contact@apraudit.in`. |
+| `POST /api/register-firm` | `src/pages/firm-registration.html` | Parses `multipart/form-data`, validates firm registration fields + optional `<= 4 MB` profile upload (`.pdf`, `.ppt`, `.pptx`, `.doc`, `.docx`) or profile link, generates `APR-YYYY-FXXXXX`, delivers `[APR-FIRM]` email with attachment to `contact@apraudit.in`. |
 
 ---
 
@@ -48,6 +49,8 @@ Every delivered email includes standardized subject prefixes, HTML summary table
 
 Whenever **2 or more** categories apply, `[Multi-Service]` is automatically prepended before the category tags so combined requests can be routed to a dedicated folder first.
 
+- **Firm Registration Subject Format (`[APR-FIRM]`):**  
+  `[APR-FIRM] [Mauritius] [Multi-Service] [Auditing] [Advisory] Apex Associates (APR-2026-F8C1D)`
 - **Single-Category Subject Format:**  
   `[APR-REQ] [Auditing] [Singapore, UAE] Acme India Pvt Ltd (APR-2026-R4K9M)`
 - **Multi-Category Subject Format:**  
@@ -57,12 +60,13 @@ Whenever **2 or more** categories apply, `[Multi-Service]` is automatically prep
 
 ### Recommended GoDaddy Webmail Filter Rules (Top-to-Bottom Priority)
 Create one rule per folder matching **Subject contains**:
-1. `[Multi-Service]` → **`Multi-Service`** *(must be Rule #1 so combined submissions land here instead of only matching the first category)*
-2. `[Auditing]` → **`Auditing`**
-3. `[Accounting]` → **`Accounting`**
-4. `[Secretarial]` → **`Secretarial`**
-5. `[Advisory]` → **`Advisory`**
-6. `[Others]` → **`Others`**
+1. `[APR-FIRM]` → **`Firm Registrations`** *(must be Rule #1 so international firm partner applications go straight to their dedicated queue)*
+2. `[Multi-Service]` → **`Multi-Service`** *(must be above individual services so combined corporate requests land here)*
+3. `[Auditing]` → **`Auditing`**
+4. `[Accounting]` → **`Accounting`**
+5. `[Secretarial]` → **`Secretarial`**
+6. `[Advisory]` → **`Advisory`**
+7. `[Others]` → **`Others`**
 
 ---
 

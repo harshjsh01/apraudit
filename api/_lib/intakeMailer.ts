@@ -2,14 +2,21 @@ import { createHash, randomBytes } from 'node:crypto';
 import { getCache } from '@vercel/functions';
 import nodemailer from 'nodemailer';
 
+export interface EmailAttachment {
+  readonly filename: string;
+  readonly content: Buffer;
+  readonly contentType: string;
+}
+
 export interface IntakeMailOptions {
-  readonly kind: 'requirement' | 'enquiry';
+  readonly kind: 'requirement' | 'enquiry' | 'firm';
   readonly referenceId: string;
   readonly subject: string;
   readonly replyTo: string;
   readonly text: string;
   readonly html: string;
   readonly headers: Readonly<Record<string, string>>;
+  readonly attachments?: readonly EmailAttachment[];
 }
 
 export interface IntakeDeliveryResult {
@@ -28,6 +35,7 @@ export type MailSegmentCategory =
 
 const SERVICE_TO_CATEGORY: Readonly<Record<string, MailSegmentCategory>> = {
   'APR audit and reporting': 'Auditing',
+  Accounting: 'Accounting',
   'Tax filing': 'Accounting',
   'Local VAT filing': 'Accounting',
   'Secretarial services': 'Secretarial',
@@ -176,10 +184,25 @@ export async function checkSubmissionRateLimit(
   }
 }
 
-export function createReferenceId(kind: 'requirement' | 'enquiry'): string {
+export function createReferenceId(kind: 'requirement' | 'enquiry' | 'firm'): string {
   const year = new Date().getUTCFullYear();
   const suffix = randomBytes(3).toString('hex').toUpperCase().slice(0, 5);
-  return `APR-${year}-${kind === 'requirement' ? 'R' : 'E'}${suffix}`;
+  const code = kind === 'requirement' ? 'R' : kind === 'firm' ? 'F' : 'E';
+  return `APR-${year}-${code}${suffix}`;
+}
+
+export function normalizeHttpUrl(raw: unknown, maxLen = 300): string {
+  const clean = sanitizeSingleLine(raw, maxLen);
+  if (!clean) return '';
+  const candidate = /^https?:\/\//i.test(clean) ? clean : `https://${clean}`;
+  try {
+    const parsed = new URL(candidate);
+    if (parsed.protocol !== 'http:' && parsed.protocol !== 'https:') return '';
+    if (!parsed.hostname.includes('.')) return '';
+    return parsed.toString();
+  } catch {
+    return '';
+  }
 }
 
 export function sanitizeSingleLine(value: unknown, maxLen = 200): string {
@@ -345,7 +368,7 @@ export function buildHtmlEmailLayout(params: {
       <tr>
         <td style="padding:0 24px 22px;">
           <div style="padding:12px 14px;background:#f7eedc;border-left:3px solid #b9812a;border-radius:4px;font-size:12px;line-height:1.5;color:#4a3a1b;">
-            <strong>Team Inbox Tip:</strong> Clicking <strong>Reply</strong> responds directly to the client. Filter incoming emails automatically in GoDaddy Webmail using <code>[Multi-Service]</code> first (for combined requests), then <code>[Auditing]</code>, <code>[Accounting]</code>, <code>[Secretarial]</code>, <code>[Advisory]</code>, or <code>[Others]</code>.
+            <strong>Team Inbox Tip:</strong> Clicking <strong>Reply</strong> responds directly to the sender. Filter incoming mail automatically in GoDaddy Webmail using <code>[APR-FIRM]</code> (Firm Registrations), <code>[Multi-Service]</code>, then <code>[Auditing]</code>, <code>[Accounting]</code>, <code>[Secretarial]</code>, <code>[Advisory]</code>, or <code>[Others]</code>.
           </div>
         </td>
       </tr>
@@ -378,6 +401,14 @@ export async function sendIntakeEmail(options: IntakeMailOptions): Promise<Intak
         text: options.text,
         html: options.html,
         headers: options.headers,
+        ...(options.attachments?.length
+          ? {
+              attachments: options.attachments.map((att) => ({
+                filename: att.filename,
+                content: att.content.toString('base64'),
+              })),
+            }
+          : {}),
       }),
     });
 
@@ -419,6 +450,15 @@ export async function sendIntakeEmail(options: IntakeMailOptions): Promise<Intak
       text: options.text,
       html: options.html,
       headers: options.headers,
+      ...(options.attachments?.length
+        ? {
+            attachments: options.attachments.map((att) => ({
+              filename: att.filename,
+              content: att.content,
+              contentType: att.contentType,
+            })),
+          }
+        : {}),
     });
 
     return { delivered: true, transport: 'smtp' };

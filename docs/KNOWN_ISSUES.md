@@ -9,10 +9,10 @@ This document tracks unresolved placeholders, UX limitations, and technical debt
 ## 1. Pre-Launch Content Placeholders
 
 - [ ] **Missing Legal Entity & Registration Details in Footer**
-  - **Locations:** All 6 HTML pages inside `src/pages/`:
-    - `index.html`, `platform.html`, `jurisdictions.html`, `services.html`, `requirements.html`, `contact.html`
+  - **Locations:** All 7 HTML pages inside `src/pages/`:
+    - `index.html`, `platform.html`, `jurisdictions.html`, `services.html`, `requirements.html`, `firm-registration.html`, `contact.html`
   - **Current Text:** `[Legal entity name and registration details to be inserted here]`
-  - **Action Required:** Obtain registered legal entity name / CIN / LLPIN / registration details from client and replace in all 6 HTML footers.
+  - **Action Required:** Obtain registered legal entity name / CIN / LLPIN / registration details from client and replace in all 7 HTML footers.
 
 - [ ] **Client Confirmation of Operational Claims**
   - **Items:** Response target (`2 Working Days` / `"We aim to reply within two working days"`) and office details (`Mumbai, India` — no street address or phone number listed) in `index.html`, `contact.html`, and footers.

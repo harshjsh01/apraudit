@@ -18,6 +18,7 @@ export default defineConfig({
         jurisdictions: resolve(pagesDir, 'jurisdictions.html'),
         services: resolve(pagesDir, 'services.html'),
         requirements: resolve(pagesDir, 'requirements.html'),
+        firmRegistration: resolve(pagesDir, 'firm-registration.html'),
         contact: resolve(pagesDir, 'contact.html'),
       },
     },

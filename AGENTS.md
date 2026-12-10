@@ -21,13 +21,13 @@ Your primary mission is to ensure:
 When generating code, modifying content, or proposing changes:
 
 - **Vite + TypeScript + Three.js MPA Architecture:**
-  - Keep all 6 HTML entrypoints organized inside `src/pages/` (`index.html`, `platform.html`, `jurisdictions.html`, `services.html`, `requirements.html`, `contact.html`), configured as `root: src/pages` in `vite.config.ts` (`build.rollupOptions.input`, `outDir: dist`) and listed in `public/sitemap.xml`.
+  - Keep all 7 HTML entrypoints organized inside `src/pages/` (`index.html`, `platform.html`, `jurisdictions.html`, `services.html`, `requirements.html`, `firm-registration.html`, `contact.html`), configured as `root: src/pages` in `vite.config.ts` (`build.rollupOptions.input`, `outDir: dist`) and listed in `public/sitemap.xml`.
   - Keep shared CSS centralized in `src/styles/main.css` using the dual Light/Dark custom properties (`--ink-light`/`--ink-dark`, `--muted-light`/`--muted-dark`, `--surface-light`/`--surface-dark`, `--hero-halo-light`/`--hero-halo-dark`, `--gold`, `--gold-bright`, etc.), resolved via `meta[name="color-scheme"]`, `light-dark()`, and `@media (prefers-color-scheme: dark)`.
-  - Keep all interactive logic cleanly typed in `src/` (`src/main.ts`, `src/data/aprData.ts`, `src/data/countryFlags.ts`, `src/data/earthDots.ts`, `src/ui/interactions.ts`, `src/ui/forms.ts`, and code-split `src/three/globeScene.ts`). Always verify `npm run build` (`tsc --noEmit && vite build`) passes with zero errors before pushing.
+  - Keep all interactive logic cleanly typed in `src/` (`src/main.ts`, `src/data/aprData.ts`, `src/data/countryFlags.ts`, `src/data/earthDots.ts`, `src/ui/interactions.ts`, `src/ui/forms.ts`, and code-split `src/three/globeScene.ts`) and Vercel serverless endpoints in `api/`. Always verify `npm run build` (`tsc --noEmit && vite build`) passes with zero errors before pushing.
 - **Cross-File Consistency:**
-  - Header navigation, `#theme-toggle` Sun/Moon control, footer structure, and the list of 27 jurisdictions are shared across the 6 HTML pages (`index.html`, `platform.html`, `jurisdictions.html`, `services.html`, `requirements.html`, `contact.html`). Any edit to navigation, footer legal details, contact email (`contact@apraudit.in`), or supported jurisdictions **MUST** be applied consistently across all pages and [`src/data/countryFlags.ts`](src/data/countryFlags.ts).
+  - Header navigation, `#theme-toggle` Sun/Moon control, footer structure, and the list of 27 jurisdictions are shared across all 7 HTML pages (`index.html`, `platform.html`, `jurisdictions.html`, `services.html`, `requirements.html`, `firm-registration.html`, `contact.html`). Any edit to navigation, footer legal details, contact email (`contact@apraudit.in`), or supported jurisdictions **MUST** be applied consistently across all pages and [`src/data/countryFlags.ts`](src/data/countryFlags.ts).
 - **Form & Validation Discipline:**
-  - Both `#enquiry` (`contact.html`) and `#req` (`requirements.html`) use `novalidate` with accessible inline validation (`aria-invalid`, `aria-describedby`, polite live announcements, and `:user-invalid` styling — never `alert()`). On valid submission they compose a `mailto:contact@apraudit.in` URI via `encodeURIComponent` and display an inline **Copy email draft** fallback panel. Do not silently break validation or drop consent enforcement.
+  - `#enquiry` (`contact.html`), `#req` (`requirements.html`), and `#firm-reg` (`firm-registration.html`) use `novalidate` with accessible inline validation (`aria-invalid`, `aria-describedby`, polite live announcements, and `:user-invalid` styling — never `alert()`). On valid submission they post directly to Node.js Vercel Functions (`/api/submit-enquiry`, `/api/submit-requirement`, `/api/register-firm`) with **Copy email draft** / `mailto:` fallback. Do not silently break validation, rate limiting, or drop consent enforcement.
 - **Maintain Documentation Integrity:**
   - Whenever you add a feature, change copy/legal text, modify form fields, or resolve an item, you **MUST** update the corresponding files in `docs/` (`context.md`, `tree_structure.md`, `KNOWN_ISSUES.md`, `tasks.md`, `todo.md`).
 - **Proprietary Code Discipline:**
@@ -49,7 +49,7 @@ When generating code, modifying content, or proposing changes:
 
 ### 3.3 Domain & Legal Guardrails
 - **Email Endpoint:** `contact@apraudit.in` (Mumbai, India).
-- **Legal Placeholder:** All 6 HTML pages (`index.html`, `platform.html`, `jurisdictions.html`, `services.html`, `requirements.html`, `contact.html`) contain `[Legal entity name and registration details to be inserted here]` in their `<footer>`. Do not invent entity/registration numbers; only replace this placeholder when explicitly provided by the user/client.
+- **Legal Placeholder:** All 7 HTML pages inside `src/pages/` contain `[Legal entity name and registration details to be inserted here]` in their `<footer>`. Do not invent entity/registration numbers; only replace this placeholder when explicitly provided by the user/client.
 - **Regulatory Reference:** Foreign Exchange Management (Overseas Investment) Regulations, 2022 and Reserve Bank of India (RBI) directions. Keep advisory wording cautious (`"Please confirm the position for your case"`, `"is general and is provided for information only"`).
 
 ---

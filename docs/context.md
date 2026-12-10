@@ -18,29 +18,30 @@
 - **Regulatory Domain:**
   - Under India's **Foreign Exchange Management (Overseas Investment) Regulations, 2022**, a person resident in India with an overseas direct investment (ODI) must file an **Annual Performance Report (APR)** for each foreign entity through its Authorised Dealer (AD) bank, typically based on audited financial statements of the foreign entity.
 - **Current Technology Stack:**
-  - **Build & Tooling:** Vite 6 + strict TypeScript (`tsc --noEmit && vite build`), Multi-Page App (6 entrypoints)
-  - **3D Visualization:** Three.js (`^0.172.0`) full-viewport rotating 3D Earth (`src/three/globeScene.ts`) rendered behind all 6 pages (`#apr-bg-globe`) using Natural Earth 110m dot-matrix land and coastline points (`src/data/earthDots.ts`: 15,896 land + 4,416 coast dots), Fresnel atmosphere shader, gold/cyan network arcs, scroll parallax, Light/Dark theme reactivity, and footer Pause/Play control (`#globe-toggle`)
-  - **Markup:** Semantic HTML5 (`index.html`, `platform.html`, `jurisdictions.html`, `services.html`, `requirements.html`, `contact.html`)
+  - **Build & Tooling:** Vite 6 + strict TypeScript (`tsc --noEmit && vite build`), Multi-Page App (7 entrypoints)
+  - **3D Visualization:** Three.js (`^0.172.0`) full-viewport rotating 3D Earth (`src/three/globeScene.ts`) rendered behind all 7 pages (`#apr-bg-globe`) using Natural Earth 110m dot-matrix land and coastline points (`src/data/earthDots.ts`: 15,896 land + 4,416 coast dots), Fresnel atmosphere shader, gold/cyan network arcs, scroll parallax, Light/Dark theme reactivity, and footer Pause/Play control (`#globe-toggle`)
+  - **Markup:** Semantic HTML5 (`index.html`, `platform.html`, `jurisdictions.html`, `services.html`, `requirements.html`, `firm-registration.html`, `contact.html`)
   - **Styling:** `src/styles/main.css` with automatic system Light/Dark color schemes, Sun/Moon header `#theme-toggle`, radial reading halos (`--hero-halo`), `@view-transition`, scroll-driven animations, 3D card tilt, responsive popover navigation, and native `<details>`/`<summary>` accordions
   - **Vector Flags:** Bundled 4:3 SVG country flags (`flag-icons` + `src/data/countryFlags.ts`) for all 27 featured jurisdictions
-  - **Backend Functions & Mail:** Node.js Vercel Functions (`api/submit-requirement.ts`, `api/submit-enquiry.ts`, `api/_lib/intakeMailer.ts`) with GoDaddy SMTP (`nodemailer`) / Resend support, `[APR-REQ]` / `[APR-ENQ]` subject tagging, Reference IDs, and `@vercel/functions` Custom Metrics
+  - **Backend Functions & Mail:** Node.js Vercel Functions (`api/submit-requirement.ts`, `api/submit-enquiry.ts`, `api/register-firm.ts`, `api/_lib/intakeMailer.ts`) with GoDaddy SMTP (`nodemailer`) / Resend support, `<= 4 MB` profile attachment upload, Runtime Cache IP/email rate limiting, `[APR-FIRM]` / `[Multi-Service]` / 5-category subject tagging, Reference IDs, and `@vercel/functions` Custom Metrics
   - **Hosting & Mail:** Vercel (`framework: "vite"`, `outputDirectory: "dist"`) serving `https://apraudit.in/` with GoDaddy DNS (`NS67`/`NS68.DOMAINCONTROL.COM`) + GoDaddy Professional Email (`contact@apraudit.in`)
 
 ---
 
 ## 2. Current Development Phase & Status
 
-### Phase 2: Automated Form Intake & Team Triage (Implemented — Secret Env Pending)
+### Phase 2: Automated Intake, Firm Empanelment & Team Triage (Live)
 - **Branch:** `main` (Git repository initialized with `--object-format=sha256` to match GitHub remote)
 - **Completed Deliverables:**
-  - 6-page Vite + TypeScript + Three.js MPA (`src/pages/*`).
+  - 7-page Vite + TypeScript + Three.js MPA (`src/pages/*`).
   - Full-viewport auto-rotating 20,312-dot 3D Earth backdrop with Light/Dark theme synchronization and Sun/Moon toggle (`#theme-toggle`).
   - Official 4:3 vector flags on all 27 jurisdictions in `jurisdictions.html` and `requirements.html`.
-  - Automated Vercel Functions (`/api/submit-requirement`, `/api/submit-enquiry`) with Reference IDs, labeled HTML triage emails, `Reply-To`, honeypot spam protection, and graceful **Copy email draft** / `mailto:` fallback (`src/ui/forms.ts`).
+  - Dedicated partner onboarding flow (`firm-registration.html` + `POST /api/register-firm`) supporting `<= 4 MB` profile deck attachments or shareable links, mandatory firm website & country, and `[APR-FIRM]` email segmentation.
+  - Automated Vercel Functions (`/api/submit-requirement`, `/api/submit-enquiry`, `/api/register-firm`) with live GoDaddy SMTP delivery (`SMTP_PASS`), Runtime Cache rate limiting, Reference IDs, and **Copy email draft** fallback (`src/ui/forms.ts`).
   - Proprietary `LICENSE` (All Rights Reserved), `README.md`, and AI-first documentation (`AGENTS.md` + `docs/*` including `docs/API_SPEC.md`).
 - **Remaining Action Items:**
-  - Add `SMTP_PASS` (or `RESEND_API_KEY`) as a Secret env var in Vercel and set up `[APR-REQ]` / `[APR-ENQ]` inbox filter rules in GoDaddy Webmail.
-  - Replace `[Legal entity name and registration details to be inserted here]` in all 6 HTML footers once client entity registration details are finalized.
+  - Set up `[APR-FIRM]`, `[Multi-Service]`, `[Auditing]`, `[Accounting]`, `[Secretarial]`, `[Advisory]`, and `[Others]` inbox filter rules in GoDaddy Webmail.
+  - Replace `[Legal entity name and registration details to be inserted here]` in all 7 HTML footers once client entity registration details are finalized.
 
 ---
 
