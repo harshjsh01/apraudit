@@ -1,3 +1,5 @@
+import { createCountryFlag } from '../data/countryFlags';
+
 type FormControl = HTMLInputElement | HTMLSelectElement | HTMLTextAreaElement;
 
 export function initForms(prefersMotion: () => boolean): void {
@@ -222,6 +224,11 @@ export function initForms(prefersMotion: () => boolean): void {
 
     const reqJurSearch = document.getElementById('req-jur-search') as HTMLInputElement | null;
     const reqJurLabels = Array.from(reqForm.querySelectorAll<HTMLLabelElement>('#jur-checks label'));
+    for (const lbl of reqJurLabels) {
+      const input = lbl.querySelector<HTMLInputElement>('input[name="jur"]');
+      const flag = input ? createCountryFlag(input.value) : null;
+      if (input && flag) input.after(flag);
+    }
     if (reqJurSearch && reqJurLabels.length) {
       reqJurSearch.addEventListener('input', () => {
         const q = reqJurSearch.value.trim().toLowerCase();

@@ -1,4 +1,5 @@
 import { FYE_DEADLINE_COPY } from '../data/aprData';
+import { createCountryFlag } from '../data/countryFlags';
 
 export function initInteractions(prefersMotion: () => boolean): void {
   // Dynamic copyright year
@@ -228,6 +229,11 @@ export function initInteractions(prefersMotion: () => boolean): void {
 
   if (jurChips.length) {
     let activeRegion = 'all';
+
+    for (const chip of jurChips) {
+      const flag = createCountryFlag(chip.textContent || '');
+      if (flag) chip.prepend(flag);
+    }
 
     const filterJurisdictions = () => {
       const query = (jurSearch?.value || '').trim().toLowerCase();
