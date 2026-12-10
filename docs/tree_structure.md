@@ -19,14 +19,8 @@ apraudit-website/
 ├── package.json               # Vite, TypeScript, Three.js, @oddbird/popover-polyfill, flag-icons
 ├── package-lock.json          # Locked npm dependency graph
 ├── tsconfig.json              # Strict TypeScript compiler options
-├── vite.config.ts             # Multi-page Rollup configuration for 6 HTML entrypoints
+├── vite.config.ts             # Multi-page Rollup config (root: src/pages, outDir: dist/)
 ├── vercel.json                # Vercel route config and security headers
-├── index.html                 # Overview page with 3D Earth backdrop, A-P-R-Audit & FYE helper
-├── platform.html              # 4-step workflow, corporate/firm tabs & FAQ accordion
-├── jurisdictions.html         # Regional filter, search & vector flags for 27+ jurisdictions
-├── services.html              # 7 service lines with multi-service bundle launcher
-├── requirements.html          # Structured intake form, country flags & sticky summary sidebar
-├── contact.html               # General enquiry form, Mumbai office & Legal/Privacy
 ├── public/
 │   ├── favicon.svg            # Navy/gold APR SVG favicon
 │   ├── robots.txt             # Search crawler directives and sitemap pointer
@@ -34,6 +28,13 @@ apraudit-website/
 ├── src/
 │   ├── main.ts                # Entrypoint (code-splits Three.js globeScene for #apr-bg-globe)
 │   ├── vite-env.d.ts          # Vite client asset type declarations (.svg imports)
+│   ├── pages/                 # 6 HTML page entrypoints (output flat into dist/)
+│   │   ├── index.html         # Overview page with 3D Earth backdrop, A-P-R-Audit & FYE helper
+│   │   ├── platform.html      # 4-step workflow, corporate/firm tabs & FAQ accordion
+│   │   ├── jurisdictions.html # Regional filter, search & vector flags for 27+ jurisdictions
+│   │   ├── services.html      # 7 service lines with multi-service bundle launcher
+│   │   ├── requirements.html  # Structured intake form, country flags & sticky summary sidebar
+│   │   └── contact.html       # General enquiry form, Mumbai office & Legal/Privacy
 │   ├── data/
 │   │   ├── aprData.ts         # Strongly typed globe hubs and APR deadline copy
 │   │   ├── countryFlags.ts    # 27 bundled 4:3 SVG flag imports + createCountryFlag() helper

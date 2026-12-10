@@ -3,18 +3,22 @@ import { fileURLToPath } from 'node:url';
 import { defineConfig } from 'vite';
 
 const rootDir = dirname(fileURLToPath(import.meta.url));
+const pagesDir = resolve(rootDir, 'src/pages');
 
 export default defineConfig({
+  root: pagesDir,
+  publicDir: resolve(rootDir, 'public'),
   build: {
-    outDir: 'dist',
+    outDir: resolve(rootDir, 'dist'),
+    emptyOutDir: true,
     rollupOptions: {
       input: {
-        main: resolve(rootDir, 'index.html'),
-        platform: resolve(rootDir, 'platform.html'),
-        jurisdictions: resolve(rootDir, 'jurisdictions.html'),
-        services: resolve(rootDir, 'services.html'),
-        requirements: resolve(rootDir, 'requirements.html'),
-        contact: resolve(rootDir, 'contact.html'),
+        main: resolve(pagesDir, 'index.html'),
+        platform: resolve(pagesDir, 'platform.html'),
+        jurisdictions: resolve(pagesDir, 'jurisdictions.html'),
+        services: resolve(pagesDir, 'services.html'),
+        requirements: resolve(pagesDir, 'requirements.html'),
+        contact: resolve(pagesDir, 'contact.html'),
       },
     },
   },

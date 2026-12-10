@@ -21,7 +21,7 @@ Your primary mission is to ensure:
 When generating code, modifying content, or proposing changes:
 
 - **Vite + TypeScript + Three.js MPA Architecture:**
-  - Keep `index.html`, `platform.html`, `jurisdictions.html`, `services.html`, `requirements.html`, and `contact.html` registered in `vite.config.ts` (`build.rollupOptions.input`) and listed in `public/sitemap.xml`.
+  - Keep all 6 HTML entrypoints organized inside `src/pages/` (`index.html`, `platform.html`, `jurisdictions.html`, `services.html`, `requirements.html`, `contact.html`), configured as `root: src/pages` in `vite.config.ts` (`build.rollupOptions.input`, `outDir: dist`) and listed in `public/sitemap.xml`.
   - Keep shared CSS centralized in `src/styles/main.css` using the dual Light/Dark custom properties (`--ink-light`/`--ink-dark`, `--muted-light`/`--muted-dark`, `--surface-light`/`--surface-dark`, `--hero-halo-light`/`--hero-halo-dark`, `--gold`, `--gold-bright`, etc.), resolved via `meta[name="color-scheme"]`, `light-dark()`, and `@media (prefers-color-scheme: dark)`.
   - Keep all interactive logic cleanly typed in `src/` (`src/main.ts`, `src/data/aprData.ts`, `src/data/countryFlags.ts`, `src/data/earthDots.ts`, `src/ui/interactions.ts`, `src/ui/forms.ts`, and code-split `src/three/globeScene.ts`). Always verify `npm run build` (`tsc --noEmit && vite build`) passes with zero errors before pushing.
 - **Cross-File Consistency:**
@@ -57,19 +57,19 @@ When generating code, modifying content, or proposing changes:
 ## 4. Key Workflows & Prompt Instructions
 
 ### Workflow 1: Adding or Updating a Jurisdiction
-1. Add the `<a class="chip" data-region="..." href="requirements.html?country=...">Country</a>` inside `.chips` in `jurisdictions.html`.
-2. Add `<option value="Country">` inside `<datalist id="countries">` in `contact.html`.
-3. Add `<label><input type="checkbox" name="jur" value="Country" /> Country</label>` inside `#jur-checks` in `requirements.html` (maintain alphabetical order before `Other`).
+1. Add the `<a class="chip" data-region="..." href="requirements.html?country=...">Country</a>` inside `.chips` in `src/pages/jurisdictions.html`.
+2. Add `<option value="Country">` inside `<datalist id="countries">` in `src/pages/contact.html`.
+3. Add `<label><input type="checkbox" name="jur" value="Country" /> Country</label>` inside `#jur-checks` in `src/pages/requirements.html` (maintain alphabetical order before `Other`).
 4. Add the matching `flag-icons/flags/4x3/<code>.svg` import and `COUNTRY_FLAGS` entry in `src/data/countryFlags.ts`.
 5. Update counts in `docs/product.md`, `docs/PRD.md`, and `docs/SYSTEM_ARCHITECTURE.md`.
 
 ### Workflow 2: Adding or Updating a Service Line
-1. Update the `.grid.g3` service cards and checkboxes in `services.html`.
-2. Update the matching `<input type="checkbox" name="svc" value="...">` options in `requirements.html`.
+1. Update the `.grid.g3` service cards and checkboxes in `src/pages/services.html`.
+2. Update the matching `<input type="checkbox" name="svc" value="...">` options in `src/pages/requirements.html`.
 3. Sync `docs/product.md` and `docs/PRD.md`.
 
 ### Workflow 3: Updating Legal, Privacy, or Entity Details
-1. Update `#legal` (Disclaimer & Privacy) in `contact.html` and/or footer details across all 6 HTML pages (`index.html`, `platform.html`, `jurisdictions.html`, `services.html`, `requirements.html`, `contact.html`).
+1. Update `#legal` (Disclaimer & Privacy) in `src/pages/contact.html` and/or footer details across all 6 HTML pages in `src/pages/`.
 2. Verify `docs/SECURITY.md` and mark resolved placeholders in `docs/KNOWN_ISSUES.md` and `docs/todo.md`.
 
 ### Workflow 4: Migrating Forms from `mailto:` to a Backend (Planned Phase 2)

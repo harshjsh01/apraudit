@@ -14,15 +14,9 @@ Multi-page **Vite + TypeScript + Three.js** business website for **APR Audit** (
 ```text
 .
 ├── AGENTS.md                   # Master AI agent guide, conventions, and workflows
-├── index.html                  # Overview, A-P-R-Audit model, FYE deadline helper & hub cards
-├── platform.html               # 4-step workflow, corporate/audit-firm tabs, and FAQ accordion
-├── jurisdictions.html          # Regional filter, search & vector flags for 27+ jurisdictions
-├── services.html               # 7 overseas entity service lines with multi-service bundle builder
-├── requirements.html           # Structured intake form, country flags & sticky live summary
-├── contact.html                # General enquiries form, Mumbai office details, and Legal/Privacy
 ├── package.json                # Vite, TypeScript, Three.js, @oddbird/popover-polyfill, flag-icons
 ├── tsconfig.json               # Strict TypeScript configuration
-├── vite.config.ts              # Multi-page Rollup build inputs
+├── vite.config.ts              # Multi-page Rollup config (root: src/pages -> dist/)
 ├── vercel.json                 # Vercel static route and security headers config
 ├── public/
 │   ├── favicon.svg             # SVG brand icon
@@ -31,6 +25,13 @@ Multi-page **Vite + TypeScript + Three.js** business website for **APR Audit** (
 ├── src/
 │   ├── main.ts                 # Shared entrypoint (lazy-loads Three.js globe when #apr-bg-globe exists)
 │   ├── vite-env.d.ts           # Vite client asset type declarations (.svg imports)
+│   ├── pages/                  # 6 Multi-Page HTML entrypoints (output flat to dist/)
+│   │   ├── index.html          # Overview, A-P-R-Audit model, FYE deadline helper & hub cards
+│   │   ├── platform.html       # 4-step workflow, corporate/audit-firm tabs, and FAQ accordion
+│   │   ├── jurisdictions.html  # Regional filter, search & vector flags for 27+ jurisdictions
+│   │   ├── services.html       # 7 overseas entity service lines with multi-service bundle builder
+│   │   ├── requirements.html   # Structured intake form, country flags & sticky live summary
+│   │   └── contact.html        # General enquiries form, Mumbai office details, and Legal/Privacy
 │   ├── data/
 │   │   ├── aprData.ts          # Typed domain constants (globe hubs & APR deadline guidance)
 │   │   ├── countryFlags.ts     # 27 bundled 4:3 SVG flag assets and createCountryFlag() helper
