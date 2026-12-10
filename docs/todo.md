@@ -4,17 +4,15 @@
 
 ---
 
-## Remaining Pre-Launch Content Items
-- [ ] Obtain legal entity name and registration details from the client and replace `[Legal entity name and registration details to be inserted here]` across all 6 HTML files (`index.html`, `platform.html`, `jurisdictions.html`, `services.html`, `requirements.html`, `contact.html`).
+## Remaining Action Items
+- [ ] Obtain legal entity name and registration details from the client and replace `[Legal entity name and registration details to be inserted here]` across all 6 HTML files in `src/pages/`.
 - [ ] Confirm `2 Working Days` target response SLA copy and whether street address/phone details should remain omitted.
+- [ ] Add `SMTP_PASS` (GoDaddy email password / App Password for `contact@apraudit.in`, or `RESEND_API_KEY`) in **Vercel → Settings → Environment Variables** (`Production` + `Preview`) so `/api/submit-requirement` and `/api/submit-enquiry` deliver live emails automatically.
+- [ ] Add GoDaddy Webmail inbox rules filtering `[APR-REQ]` → **`01 - New Requirements`** and `[APR-ENQ]` → **`02 - General Enquiries`**.
 
-## Completed Infrastructure & UI Milestones
+## Completed Infrastructure & Engineering Milestones
 - [x] Provisioned Vercel Vite deployment (`https://apraudit.in/` + `www.apraudit.in`) with valid SSL and custom domains verified.
 - [x] Configured GoDaddy DNS (`@` `A`, `www` `CNAME`, `MX`, `SPF`) with `contact@apraudit.in` active on GoDaddy Professional Email.
-- [x] Built 6-page Vite + TypeScript + Three.js MPA (`index.html`, `platform.html`, `jurisdictions.html`, `services.html`, `requirements.html`, `contact.html`) with responsive popover nav and inline accessible validation (`src/ui/forms.ts`).
+- [x] Organized all 6 HTML entrypoints under `src/pages/` (`index.html`, `platform.html`, `jurisdictions.html`, `services.html`, `requirements.html`, `contact.html`) with responsive popover nav and accessible validation (`src/ui/forms.ts`).
 - [x] Implemented full-viewport auto-rotating 20,312-dot 3D Earth (`#apr-bg-globe`), Light/Dark theme + Sun/Moon toggle, and 27 bundled SVG country flags (`flag-icons`).
-
-## Next Engineering Upgrades (Phase 2 — Automated Intake)
-- [ ] Add Vercel serverless email delivery (`/api/submit-requirement`, `/api/submit-enquiry`) so form submissions go directly to `contact@apraudit.in` without needing the visitor's mail client.
-- [ ] Generate Reference IDs (`APR-YYYY-XXXX`), clean HTML triage tables, and `[APR-REQ]` / `[APR-ENQ]` + region/service subject labels.
-- [ ] Set up automatic GoDaddy Webmail filter rules on `contact@apraudit.in` so incoming requirements and enquiries auto-sort into team folders.
+- [x] Implemented Node.js Vercel Functions (`/api/submit-requirement` & `/api/submit-enquiry`) generating Reference IDs, labeled HTML triage tables, `[APR-REQ]`/`[APR-ENQ]` subjects, `Reply-To`, honeypot spam protection, and Vercel Custom Metrics (`@vercel/functions`).

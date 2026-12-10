@@ -16,11 +16,16 @@ apraudit-website/
 ├── AGENTS.md                  # AI agent guide, conventions, and workflows
 ├── LICENSE                    # Proprietary All-Rights-Reserved client license
 ├── README.md                  # Human-facing overview, Vite commands, and doc index
-├── package.json               # Vite, TypeScript, Three.js, @oddbird/popover-polyfill, flag-icons
+├── package.json               # Vite, TypeScript, Three.js, @vercel/functions, nodemailer, flag-icons
 ├── package-lock.json          # Locked npm dependency graph
-├── tsconfig.json              # Strict TypeScript compiler options
+├── tsconfig.json              # Strict TypeScript compiler options (src/, api/, vite.config.ts)
 ├── vite.config.ts             # Multi-page Rollup config (root: src/pages, outDir: dist/)
 ├── vercel.json                # Vercel route config and security headers
+├── api/                       # Node.js Vercel Functions for automated form delivery
+│   ├── _lib/
+│   │   └── intakeMailer.ts    # GoDaddy SMTP / Resend transport, Ref IDs & HTML triage email builder
+│   ├── submit-requirement.ts  # POST /api/submit-requirement ([APR-REQ] tagged intake + metric())
+│   └── submit-enquiry.ts      # POST /api/submit-enquiry ([APR-ENQ] tagged enquiry + metric())
 ├── public/
 │   ├── favicon.svg            # Navy/gold APR SVG favicon
 │   ├── robots.txt             # Search crawler directives and sitemap pointer
@@ -47,6 +52,7 @@ apraudit-website/
 │       ├── forms.ts           # Accessible validation, query prefill, flags, mailto + Copy Draft
 │       └── interactions.ts    # Theme toggle, popover nav, 3D tilt, tabs, filters & FAQ toggle
 └── docs/
+    ├── API_SPEC.md            # Serverless form API spec, env vars, subject tags & metrics
     ├── DEPLOYMENT.md          # Vercel hosting, GoDaddy DNS & email setup guide
     ├── KNOWN_ISSUES.md        # Placeholders, technical debt, and known UX limitations
     ├── PRD.md                 # Functional and non-functional requirements

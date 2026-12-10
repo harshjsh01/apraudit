@@ -28,9 +28,10 @@
 
 ---
 
-## Phase 2: Automated Form Delivery & Team Inbox Workflow (Planned)
-- [ ] **TASK-201:** Upgrade `#req` (`requirements.html`) and `#enquiry` (`contact.html`) from `mailto:` to Vercel serverless functions (`/api/submit-requirement`, `/api/submit-enquiry`) with instant confirmation + Reference ID (`APR-YYYY-XXXX`).
+## Phase 2: Automated Form Delivery & Team Inbox Workflow (In Progress)
+- [x] **TASK-201:** Upgrade `#req` (`src/pages/requirements.html`) and `#enquiry` (`src/pages/contact.html`) to post directly to Node.js Vercel Functions (`/api/submit-requirement`, `/api/submit-enquiry`) with instant confirmation + Reference ID (`APR-YYYY-RXXXXX` / `APR-YYYY-EXXXXX`) and `mailto:` fallback.
 - [x] **TASK-202:** Replace blocking `alert()` validation with accessible inline `.error-msg` feedback (`src/ui/forms.ts`).
 - [x] **TASK-203:** Extract application JS into typed ES modules compiled by Vite (`src/`).
-- [ ] **TASK-204:** Add structured `[APR-REQ]` / `[APR-ENQ]` subject tags, HTML triage tables, `Reply-To`, and GoDaddy inbox filter rules for `contact@apraudit.in` team triage.
-- [ ] **TASK-205:** Document new serverless routes in `docs/API_SPEC.md` and update `docs/SYSTEM_ARCHITECTURE.md` and `docs/SECURITY.md`.
+- [x] **TASK-204:** Add structured `[APR-REQ]` / `[APR-ENQ]` subject tags, HTML triage tables, custom `X-APR-*` headers, `Reply-To`, honeypot spam trap, and Vercel Custom Metrics (`@vercel/functions`).
+- [x] **TASK-205:** Document new serverless routes in `docs/API_SPEC.md` and update `docs/SYSTEM_ARCHITECTURE.md` and `docs/SECURITY.md`.
+- [ ] **TASK-206:** Add `SMTP_PASS` (or `RESEND_API_KEY`) as a Vercel Secret environment variable and add GoDaddy Webmail filter rules on `[APR-REQ]` / `[APR-ENQ]`.

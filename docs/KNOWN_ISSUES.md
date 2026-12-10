@@ -21,10 +21,9 @@ This document tracks unresolved placeholders, UX limitations, and technical debt
 
 ## 2. UX & Form Delivery Limitations
 
-- [ ] **Dependence on Visitor's Local Mail Client (`mailto:`) — Copy Fallback Active**
-  - **Locations:** `src/ui/forms.ts` (`showDraftStatus` in `#enquiry` on `contact.html` and `#req` on `requirements.html`)
-  - **Details:** Submitting either form opens `mailto:contact@apraudit.in?...` and shows an in-page `.draft-status` panel with **Copy email draft** and **Open mail app again**. If a visitor closes their mail app before clicking Send, the submission is not delivered.
-  - **Planned Resolution (Phase 2):** Replace `mailto:` trigger with a Vercel serverless API endpoint (`/api/submit-requirement`, `/api/submit-enquiry`) that delivers structured HTML summary tables with `[APR-REQ]` / `[APR-ENQ]` subject tags and Reference IDs directly to `contact@apraudit.in`.
+- [x] **Automatic Server-Side Form Delivery (`api/submit-requirement.ts` & `api/submit-enquiry.ts`)**
+  - **Locations:** `src/ui/forms.ts`, `api/_lib/intakeMailer.ts`, `api/submit-requirement.ts`, `api/submit-enquiry.ts`
+  - **Status:** *(Implemented: Submissions post to Node.js Vercel Functions, generate Reference IDs, format labeled HTML triage emails with `[APR-REQ]` / `[APR-ENQ]` subject prefixes, and deliver via GoDaddy SMTP or Resend when `SMTP_PASS` / `RESEND_API_KEY` is configured on Vercel; falls back gracefully to Copy Email Draft / `mailto:` if credentials are not yet set.)*
 
 - [x] **Native `alert()` Validation Popups**
   - **Status:** *(Resolved in `src/ui/forms.ts`: accessible inline `.error-msg` fields, `aria-invalid`, `aria-describedby`, and polite live announcer.)*

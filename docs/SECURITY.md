@@ -12,9 +12,10 @@
 ---
 
 ## 2. Client Data & Confidentiality Guardrails
-- **No Confidential Financial Uploads in Phase 1:** Both `index.html` (`#contact`) and `requirements.html` explicitly instruct visitors **not** to include confidential financial information or financial statements in their initial message.
-- **Why:** `mailto:` drafts transmit through standard email infrastructure and local mail clients; sensitive trial balances, bank statements, and statutory financials should only be exchanged after engagement onboarding over secure channels.
-- **Consent Enforcement:** `requirements.html` enforces explicit consent (`#consent` checkbox) before generating the requirement email draft.
+- **No Confidential Financial Uploads:** Both `src/pages/contact.html` (`#enquiry`) and `src/pages/requirements.html` (`#req`) explicitly instruct visitors **not** to include confidential financial information or statutory financial statements in their initial message.
+- **Server-Side Input Hardening (`api/_lib/intakeMailer.ts`):** All POST payloads are re-validated server-side; control breaks (`\r`, `\n`, `\0`) are stripped from subjects/headers; user strings are HTML-escaped inside email templates; offscreen honeypot fields (`website`) filter automated spam silently.
+- **Consent Enforcement:** `src/pages/requirements.html` enforces explicit consent (`#consent` checkbox) client-side and server-side before accepting the submission.
+- **Zero Hardcoded Secrets:** Mail credentials (`SMTP_PASS` / `RESEND_API_KEY`) must only live in Vercel Environment Variables (`Secret`) or gitignored `.env.local` — never committed to Git.
 
 ---
 

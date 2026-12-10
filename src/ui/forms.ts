@@ -2,6 +2,15 @@ import { createCountryFlag } from '../data/countryFlags';
 
 type FormControl = HTMLInputElement | HTMLSelectElement | HTMLTextAreaElement;
 
+interface ApiResult {
+  ok?: boolean;
+  configured?: boolean;
+  referenceId?: string;
+  subject?: string;
+  text?: string;
+  error?: string;
+}
+
 export function initForms(prefersMotion: () => boolean): void {
   const announcer = document.createElement('div');
   announcer.setAttribute('aria-live', 'polite');
@@ -110,20 +119,62 @@ export function initForms(prefersMotion: () => boolean): void {
     true
   );
 
-  const showDraftStatus = (
+  const showDeliveredStatus = (
     container: HTMLElement | null,
-    subject: string,
-    body: string,
-    mailtoUrl: string
+    headingText: string,
+    detailText: string,
+    referenceId?: string
   ) => {
     if (!container) return;
     container.hidden = false;
+    container.classList.remove('is-error');
+    container.innerHTML = '';
+
+    const title = document.createElement('strong');
+    title.style.display = 'block';
+    title.style.marginBottom = '4px';
+    title.textContent = referenceId ? `${headingText} (${referenceId})` : headingText;
+
+    const msg = document.createElement('p');
+    msg.style.margin = '0';
+    msg.textContent = detailText;
+
+    container.append(title, msg);
+    container.scrollIntoView({ behavior: prefersMotion() ? 'smooth' : 'auto', block: 'nearest' });
+  };
+
+  const showErrorStatus = (container: HTMLElement | null, errorMessage: string) => {
+    if (!container) return;
+    container.hidden = false;
+    container.classList.add('is-error');
     container.innerHTML = '';
 
     const msg = document.createElement('p');
     msg.style.margin = '0';
-    msg.textContent =
-      'Your email app was opened with the draft ready for contact@apraudit.in. If your browser does not have a default mail app configured, copy the draft below and send it from webmail.';
+    msg.textContent = errorMessage;
+
+    container.append(msg);
+    container.scrollIntoView({ behavior: prefersMotion() ? 'smooth' : 'auto', block: 'nearest' });
+  };
+
+  const showDraftStatus = (
+    container: HTMLElement | null,
+    notice: string,
+    subject: string,
+    body: string
+  ) => {
+    if (!container) return;
+    container.hidden = false;
+    container.classList.remove('is-error');
+    container.innerHTML = '';
+
+    const msg = document.createElement('p');
+    msg.style.margin = '0';
+    msg.textContent = notice;
+
+    const mailtoUrl = `mailto:contact@apraudit.in?subject=${encodeURIComponent(
+      subject
+    )}&body=${encodeURIComponent(body)}`;
 
     const actions = document.createElement('div');
     actions.className = 'actions';
@@ -142,28 +193,42 @@ export function initForms(prefersMotion: () => boolean): void {
       }
     });
 
-    const retryLink = document.createElement('a');
-    retryLink.href = mailtoUrl;
-    retryLink.className = 'btn subtle';
-    retryLink.textContent = 'Open mail app again';
+    const mailLink = document.createElement('a');
+    mailLink.href = mailtoUrl;
+    mailLink.className = 'btn subtle';
+    mailLink.textContent = 'Open email app';
 
-    actions.append(copyBtn, retryLink);
+    actions.append(copyBtn, mailLink);
     container.append(msg, actions);
     container.scrollIntoView({ behavior: prefersMotion() ? 'smooth' : 'auto', block: 'nearest' });
+  };
+
+  const setSubmitting = (btn: HTMLButtonElement | null, busy: boolean, busyLabel: string, idleLabel: string) => {
+    if (!btn) return;
+    btn.disabled = busy;
+    if (busy) {
+      btn.setAttribute('aria-busy', 'true');
+      btn.textContent = busyLabel;
+    } else {
+      btn.removeAttribute('aria-busy');
+      btn.textContent = idleLabel;
+    }
   };
 
   // General Enquiry Form (contact.html#enquiry)
   const enquiryForm = document.getElementById('enquiry') as HTMLFormElement | null;
   if (enquiryForm) {
     const statusBox = document.getElementById('enquiry-status');
+    const submitBtn = enquiryForm.querySelector<HTMLButtonElement>('button[type="submit"]');
     const nameInput = enquiryForm.elements.namedItem('name') as HTMLInputElement;
     const orgInput = enquiryForm.elements.namedItem('org') as HTMLInputElement;
     const roleSelect = enquiryForm.elements.namedItem('role') as HTMLSelectElement;
     const countryInput = enquiryForm.elements.namedItem('country') as HTMLInputElement;
     const emailInput = enquiryForm.elements.namedItem('email') as HTMLInputElement;
     const msgInput = enquiryForm.elements.namedItem('msg') as HTMLTextAreaElement;
+    const honeypotInput = enquiryForm.elements.namedItem('website') as HTMLInputElement | null;
 
-    enquiryForm.addEventListener('submit', (e) => {
+    enquiryForm.addEventListener('submit', async (e) => {
       e.preventDefault();
       const nameValid = syncFieldState(nameInput, false, true);
       const emailValid = syncFieldState(emailInput, false, true);
@@ -175,8 +240,10 @@ export function initForms(prefersMotion: () => boolean): void {
         return;
       }
 
-      const subject = 'Enquiry from apraudit.in';
-      const body =
+      const fallbackSubject = `[APR-ENQ] ${nameInput.value.trim()}${
+        orgInput.value.trim() ? ` — ${orgInput.value.trim()}` : ''
+      }`;
+      const fallbackBody =
         `Name: ${nameInput.value.trim()}\n` +
         `Organisation: ${orgInput.value.trim()}\n` +
         `I am a: ${roleSelect.value}\n` +
@@ -184,18 +251,64 @@ export function initForms(prefersMotion: () => boolean): void {
         `Email: ${emailInput.value.trim()}\n\n` +
         `${msgInput.value.trim()}`;
 
-      const mailtoUrl = `mailto:contact@apraudit.in?subject=${encodeURIComponent(
-        subject
-      )}&body=${encodeURIComponent(body)}`;
+      setSubmitting(submitBtn, true, 'Sending enquiry…', 'Send enquiry');
 
-      showDraftStatus(statusBox, subject, body, mailtoUrl);
-      window.location.href = mailtoUrl;
+      try {
+        const res = await fetch('/api/submit-enquiry', {
+          method: 'POST',
+          headers: { 'Content-Type': 'application/json' },
+          body: JSON.stringify({
+            name: nameInput.value.trim(),
+            org: orgInput.value.trim(),
+            role: roleSelect.value,
+            country: countryInput.value.trim(),
+            email: emailInput.value.trim(),
+            msg: msgInput.value.trim(),
+            website: honeypotInput?.value || '',
+          }),
+        });
+
+        const data = (await res.json().catch(() => ({}))) as ApiResult;
+
+        if (res.ok && data.ok) {
+          showDeliveredStatus(
+            statusBox,
+            'Enquiry received',
+            'Your message has been delivered directly to contact@apraudit.in. Our team targets a response within two working days.',
+            data.referenceId
+          );
+          enquiryForm.reset();
+          return;
+        }
+
+        if (res.status === 400 && data.error) {
+          showErrorStatus(statusBox, data.error);
+          return;
+        }
+
+        showDraftStatus(
+          statusBox,
+          'Direct server email delivery is unavailable here. Use "Copy email draft" or "Open email app" to send directly to contact@apraudit.in:',
+          data.subject || fallbackSubject,
+          data.text || fallbackBody
+        );
+      } catch {
+        showDraftStatus(
+          statusBox,
+          'Could not reach the server right now. Copy the formatted draft below or open your email app to send to contact@apraudit.in:',
+          fallbackSubject,
+          fallbackBody
+        );
+      } finally {
+        setSubmitting(submitBtn, false, 'Sending enquiry…', 'Send enquiry');
+      }
     });
   }
 
   // Requirement Intake Form (requirements.html#req)
   const reqForm = document.getElementById('req') as HTMLFormElement | null;
   if (reqForm) {
+    const submitBtn = reqForm.querySelector<HTMLButtonElement>('button[type="submit"]');
     const checkedValues = (name: string): string[] =>
       Array.from(reqForm.querySelectorAll<HTMLInputElement>(`input[name="${name}"]:checked`)).map(
         (x) => x.value
@@ -251,6 +364,7 @@ export function initForms(prefersMotion: () => boolean): void {
     const phoneInput = reqForm.elements.namedItem('phone') as HTMLInputElement;
     const emailInput = reqForm.elements.namedItem('email') as HTMLInputElement;
     const consentInput = document.getElementById('consent') as HTMLInputElement;
+    const honeypotInput = reqForm.elements.namedItem('website') as HTMLInputElement | null;
 
     const sumSvc = document.getElementById('summary-services');
     const sumJur = document.getElementById('summary-jurisdictions');
@@ -311,7 +425,7 @@ export function initForms(prefersMotion: () => boolean): void {
       }
     });
 
-    reqForm.addEventListener('submit', (e) => {
+    reqForm.addEventListener('submit', async (e) => {
       e.preventDefault();
       const svcs = checkedValues('svc');
       const jurs = checkedValues('jur');
@@ -347,8 +461,8 @@ export function initForms(prefersMotion: () => boolean): void {
         return;
       }
 
-      const subject = `Requirement from ${companyInput.value.trim()}`;
-      const body =
+      const fallbackSubject = `[APR-REQ] [${jurs.slice(0, 2).join(', ')}] ${companyInput.value.trim()}`;
+      const fallbackBody =
         `REQUIREMENT\n` +
         `Services: ${svcs.join(', ')}\n` +
         `Jurisdictions: ${jurs.join(', ')}\n` +
@@ -364,12 +478,65 @@ export function initForms(prefersMotion: () => boolean): void {
         `Phone: ${phoneInput.value.trim()}\n` +
         `Email: ${emailInput.value.trim()}`;
 
-      const mailtoUrl = `mailto:contact@apraudit.in?subject=${encodeURIComponent(
-        subject
-      )}&body=${encodeURIComponent(body)}`;
+      setSubmitting(submitBtn, true, 'Submitting requirement…', 'Submit requirement');
 
-      showDraftStatus(statusBox, subject, body, mailtoUrl);
-      window.location.href = mailtoUrl;
+      try {
+        const res = await fetch('/api/submit-requirement', {
+          method: 'POST',
+          headers: { 'Content-Type': 'application/json' },
+          body: JSON.stringify({
+            services: svcs,
+            jurisdictions: jurs,
+            entity: entityInput.value.trim(),
+            fye: fyeInput.value.trim(),
+            due: dueInput.value.trim(),
+            entityCount: countInput.value.trim(),
+            detail: detailInput.value.trim(),
+            company: companyInput.value.trim(),
+            contactName: cnameInput.value.trim(),
+            designation: desigInput.value.trim(),
+            phone: phoneInput.value.trim(),
+            email: emailInput.value.trim(),
+            consent: consentInput.checked,
+            website: honeypotInput?.value || '',
+          }),
+        });
+
+        const data = (await res.json().catch(() => ({}))) as ApiResult;
+
+        if (res.ok && data.ok) {
+          showDeliveredStatus(
+            statusBox,
+            'Requirement submitted',
+            'Your requirement has been delivered directly to our team at contact@apraudit.in. We aim to respond within two working days.',
+            data.referenceId
+          );
+          reqForm.reset();
+          syncSummary();
+          return;
+        }
+
+        if (res.status === 400 && data.error) {
+          showErrorStatus(statusBox, data.error);
+          return;
+        }
+
+        showDraftStatus(
+          statusBox,
+          'Direct server email delivery is unavailable right now. Use "Copy email draft" or "Open email app" to send your structured brief directly to contact@apraudit.in:',
+          data.subject || fallbackSubject,
+          data.text || fallbackBody
+        );
+      } catch {
+        showDraftStatus(
+          statusBox,
+          'Could not reach the server right now. Use "Copy email draft" or "Open email app" to send directly to contact@apraudit.in:',
+          fallbackSubject,
+          fallbackBody
+        );
+      } finally {
+        setSubmitting(submitBtn, false, 'Submitting requirement…', 'Submit requirement');
+      }
     });
   }
 }

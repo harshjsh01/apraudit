@@ -1414,6 +1414,21 @@ textarea {
   color: var(--muted);
 }
 
+.hp-field {
+  position: absolute;
+  inset-inline-start: -9999px;
+  inline-size: 1px;
+  block-size: 1px;
+  overflow: hidden;
+  opacity: 0;
+  pointer-events: none;
+}
+
+.btn[aria-busy="true"] {
+  opacity: 0.72;
+  cursor: wait;
+}
+
 .draft-status {
   margin-top: 12px;
   padding: 16px 18px;
@@ -1422,6 +1437,12 @@ textarea {
   background: var(--success-bg);
   color: var(--success-ink);
   font-size: 0.92rem;
+}
+
+.draft-status.is-error {
+  border-color: var(--danger);
+  background: var(--danger-bg);
+  color: var(--danger);
 }
 
 .draft-status .actions {

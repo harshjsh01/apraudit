@@ -21,7 +21,11 @@ APR Audit is built as a **6-page Vite 6 + strict TypeScript Multi-Page Applicati
 |      └──► requirements.html / contact.html                                  |
 |               │                                                             |
 |               ▼                                                             |
-|   Accessible Validation + mailto:contact@apraudit.in + Copy Draft Panel     |
+|   POST /api/submit-requirement & /api/submit-enquiry (Vercel Functions)     |
+|               │                                                             |
+|               ▼                                                             |
+|   GoDaddy SMTP / Resend -> Labeled HTML Email ([APR-REQ]/[APR-ENQ])         |
+|   (+ Copy Draft / mailto: fallback when server mail env is unset/offline)   |
 +-----------------------------------------------------------------------------+
 ```
 
@@ -52,16 +56,17 @@ APR Audit is built as a **6-page Vite 6 + strict TypeScript Multi-Page Applicati
 
 ---
 
-## 3. Form Submission & Validation Architecture (`src/ui/forms.ts`)
+## 3. Form Submission & Validation Architecture (`src/ui/forms.ts` + `api/`)
 
-### 3.1 `contact.html` (`#enquiry`)
-- Uses `novalidate` with accessible blur/submit validation (`aria-invalid`, `aria-describedby`, `:user-invalid` styling, and a polite live announcer).
-- Composes `name`, `org`, `role`, `country`, `email`, and `msg` into `mailto:contact@apraudit.in?subject=...&body=...` and reveals an in-page `.draft-status` panel with a **Copy email draft** button.
+### 3.1 `src/pages/contact.html` (`#enquiry` -> `POST /api/submit-enquiry`)
+- Uses `novalidate` with accessible blur/submit validation (`aria-invalid`, `aria-describedby`, `:user-invalid` styling, and a polite live announcer) plus offscreen honeypot (`#enq-website`).
+- Sends validated JSON to `/api/submit-enquiry`, generates Reference ID `APR-YYYY-EXXXXX`, tags `[APR-ENQ] [RoleTag] [Country] Sender`, and delivers HTML + text email with `Reply-To` directly to `contact@apraudit.in`.
+- Falls back cleanly to `.draft-status` (`Copy email draft` / `Open email app`) if `/api` is unavailable or mail credentials are unset.
 
-### 3.2 `requirements.html` (`#req`)
+### 3.2 `src/pages/requirements.html` (`#req` -> `POST /api/submit-requirement`)
 - Pre-populates `svc` and `jur` checkboxes from URL query parameters (`?country=...`, `?service=...`), supports `#req-jur-search` live filtering while preserving checked selections, and updates a sticky **Your intake brief** sidebar (`Live Summary`).
-- Validates services (`svc`), jurisdictions (`jur`), `company`, `cname`, valid `email`, and checked `#consent`.
-- Composes structured `REQUIREMENT` + `CONTACT` sections into `mailto:contact@apraudit.in` plus the in-page **Copy email draft** fallback panel.
+- Validates services (`svc`), jurisdictions (`jur`), `company`, `cname`, valid `email`, and checked `#consent` (plus offscreen `#req-website` honeypot).
+- Sends structured JSON to `/api/submit-requirement`, generates `APR-YYYY-RXXXXX`, tags `[APR-REQ] [Countries] [ServiceTag] Company`, and delivers an HTML triage email to `contact@apraudit.in` (with `Copy email draft` fallback). See [`docs/API_SPEC.md`](API_SPEC.md).
 
 ---
 
@@ -71,8 +76,7 @@ APR Audit is built as a **6-page Vite 6 + strict TypeScript Multi-Page Applicati
 
 ---
 
-## 5. Planned Phase 2 Architecture (Next Backend Upgrade)
-When upgrading from `mailto:` to direct server-side email delivery:
-1. **Vercel Serverless Endpoints (`/api/submit-requirement`, `/api/submit-enquiry`):** Accept validated form JSON via `fetch`, generate a tracking Reference ID (e.g. `APR-YYYY-XXXX`), render a clean HTML triage summary table, and send directly to `contact@apraudit.in` with `Reply-To` set to the client's email and structured subject prefixes (`[APR-REQ] [Countries] [Service] Company (Ref)` / `[APR-ENQ]`).
-2. **GoDaddy Inbox Organization:** Configure inbox filter rules in `contact@apraudit.in` on those subject tags to auto-sort incoming leads into team triage folders.
-3. **API & Schema Documentation:** Add `docs/API_SPEC.md` (and `docs/DATABASE.md` if persistence is added) alongside the endpoints.
+## 5. Planned Next Evolution (Database & Client Portal)
+When adding persistence beyond email triage:
+1. Store requirement tickets in a database (e.g., Neon Postgres / Upstash) and document schemas in `docs/DATABASE.md`.
+2. Add shared layout partials/templating if page count grows beyond 6 HTML entrypoints.

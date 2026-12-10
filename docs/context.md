@@ -1,6 +1,6 @@
 # APR Audit — Development Context
 **File:** `docs/context.md`  
-**Status:** Active | **Phase:** Phase 1 — Live Multi-Page Platform & Requirement Intake  
+**Status:** Active | **Phase:** Phase 2 — Automated Form Delivery & Multi-Page Platform  
 **Repository:** [harshjsh01/apraudit](https://github.com/harshjsh01/apraudit) (Private)
 
 ---
@@ -23,29 +23,28 @@
   - **Markup:** Semantic HTML5 (`index.html`, `platform.html`, `jurisdictions.html`, `services.html`, `requirements.html`, `contact.html`)
   - **Styling:** `src/styles/main.css` with automatic system Light/Dark color schemes, Sun/Moon header `#theme-toggle`, radial reading halos (`--hero-halo`), `@view-transition`, scroll-driven animations, 3D card tilt, responsive popover navigation, and native `<details>`/`<summary>` accordions
   - **Vector Flags:** Bundled 4:3 SVG country flags (`flag-icons` + `src/data/countryFlags.ts`) for all 27 featured jurisdictions
-  - **Assets & SEO:** `public/favicon.svg`, `public/robots.txt`, `public/sitemap.xml`, OpenGraph & canonical meta tags
+  - **Backend Functions & Mail:** Node.js Vercel Functions (`api/submit-requirement.ts`, `api/submit-enquiry.ts`, `api/_lib/intakeMailer.ts`) with GoDaddy SMTP (`nodemailer`) / Resend support, `[APR-REQ]` / `[APR-ENQ]` subject tagging, Reference IDs, and `@vercel/functions` Custom Metrics
   - **Hosting & Mail:** Vercel (`framework: "vite"`, `outputDirectory: "dist"`) serving `https://apraudit.in/` with GoDaddy DNS (`NS67`/`NS68.DOMAINCONTROL.COM`) + GoDaddy Professional Email (`contact@apraudit.in`)
 
 ---
 
 ## 2. Current Development Phase & Status
 
-### Phase 1: Live Website & Client-Side Intake (Deployed)
+### Phase 2: Automated Form Intake & Team Triage (Implemented — Secret Env Pending)
 - **Branch:** `main` (Git repository initialized with `--object-format=sha256` to match GitHub remote)
-- **Local & Live Verification:** Verified across all 6 pages (`http://localhost:8080/` and live Vercel production at `https://apraudit.in/`) in Dark mode, Light mode, and responsive viewports with HTTP 200 responses, zero console errors, and zero horizontal overflow.
 - **Completed Deliverables:**
-  - 6-page Vite + TypeScript + Three.js MPA (`index.html`, `platform.html`, `jurisdictions.html`, `services.html`, `requirements.html`, `contact.html`).
+  - 6-page Vite + TypeScript + Three.js MPA (`src/pages/*`).
   - Full-viewport auto-rotating 20,312-dot 3D Earth backdrop with Light/Dark theme synchronization and Sun/Moon toggle (`#theme-toggle`).
   - Official 4:3 vector flags on all 27 jurisdictions in `jurisdictions.html` and `requirements.html`.
-  - Accessible inline validation, URL query prefill, and **Copy email draft** fallback (`src/ui/forms.ts`).
-  - Proprietary `LICENSE` (All Rights Reserved), `README.md`, and AI-first documentation (`AGENTS.md` + `docs/`).
-- **Open Pre-Launch Items:**
+  - Automated Vercel Functions (`/api/submit-requirement`, `/api/submit-enquiry`) with Reference IDs, labeled HTML triage emails, `Reply-To`, honeypot spam protection, and graceful **Copy email draft** / `mailto:` fallback (`src/ui/forms.ts`).
+  - Proprietary `LICENSE` (All Rights Reserved), `README.md`, and AI-first documentation (`AGENTS.md` + `docs/*` including `docs/API_SPEC.md`).
+- **Remaining Action Items:**
+  - Add `SMTP_PASS` (or `RESEND_API_KEY`) as a Secret env var in Vercel and set up `[APR-REQ]` / `[APR-ENQ]` inbox filter rules in GoDaddy Webmail.
   - Replace `[Legal entity name and registration details to be inserted here]` in all 6 HTML footers once client entity registration details are finalized.
-  - Upgrade forms from `mailto:` to a Phase 2 Vercel serverless email delivery endpoint with automatic `[APR-REQ]` / `[APR-ENQ]` subject tagging and Reference IDs for `contact@apraudit.in` inbox organization.
 
 ---
 
 ## 3. Strategic Positioning & Constraints
 - **Two-Sided Platform:** Serves both **Indian corporates/LLPs/resident investors** seeking compliant foreign audits and **international audit/advisory firms** seeking intake and audit processing support.
 - **Non-CA-Firm Boundary:** APR Audit is explicitly **not** a CA or statutory audit firm. Audit opinions and reports are issued solely by the independent participating international firm in the relevant foreign jurisdiction.
-- **No Backend Yet:** Forms currently validate client-side and open `mailto:contact@apraudit.in` with a **Copy email draft** fallback; there is no database, server mail API, authentication, or file upload handling yet.
+- **Automated Intake With Graceful Fallback:** Both forms post JSON directly to `/api/submit-requirement` and `/api/submit-enquiry` on Vercel Functions; until mail secrets (`SMTP_PASS` or `RESEND_API_KEY`) are configured in Vercel (or when testing via local `vite preview`), the frontend automatically offers the **Copy email draft** + `mailto:` fallback panel without losing submissions.

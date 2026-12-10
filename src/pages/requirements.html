@@ -122,7 +122,11 @@
       <section>
         <div class="wrap">
           <div class="req-shell">
-            <form id="req" novalidate>
+            <form id="req" method="post" action="/api/submit-requirement" novalidate>
+              <div class="hp-field" aria-hidden="true">
+                <label for="req-website">Website</label>
+                <input id="req-website" name="website" type="text" tabindex="-1" autocomplete="off" />
+              </div>
               <fieldset id="svc-fieldset">
                 <legend>Services needed</legend>
                 <div class="checks">
@@ -312,11 +316,11 @@
               <div>
                 <button class="btn gold" type="submit">Submit requirement</button>
                 <p class="note" style="margin: 12px 0 0">
-                  This opens your email app with the requirement ready to send to
-                  contact@apraudit.in. Please do not include confidential financial statements in this
-                  first message.
+                  Your requirement is delivered directly to our team at contact@apraudit.in with a
+                  tracking reference. Please do not include confidential financial statements in
+                  this first message.
                 </p>
-                <div id="req-status" class="draft-status" hidden></div>
+                <div id="req-status" class="draft-status" role="status" aria-live="polite" hidden></div>
               </div>
             </form>
 

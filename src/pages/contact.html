@@ -120,7 +120,11 @@
       <section id="contact" tabindex="-1">
         <div class="wrap">
           <div class="grid split" style="align-items: start">
-            <form id="enquiry" novalidate>
+            <form id="enquiry" method="post" action="/api/submit-enquiry" novalidate>
+              <div class="hp-field" aria-hidden="true">
+                <label for="enq-website">Website</label>
+                <input id="enq-website" name="website" type="text" tabindex="-1" autocomplete="off" />
+              </div>
               <div class="row">
                 <div class="field">
                   <label for="name">Your name</label>
@@ -205,10 +209,16 @@
               <div>
                 <button class="btn gold" type="submit">Send enquiry</button>
                 <p class="note" style="margin: 12px 0 0">
-                  This opens your email app with the enquiry ready to send to us. Please do not
-                  include confidential financial information in your first message.
+                  Your enquiry is delivered directly to our team at contact@apraudit.in. Please do
+                  not include confidential financial information in your first message.
                 </p>
-                <div id="enquiry-status" class="draft-status" hidden></div>
+                <div
+                  id="enquiry-status"
+                  class="draft-status"
+                  role="status"
+                  aria-live="polite"
+                  hidden
+                ></div>
               </div>
             </form>
 

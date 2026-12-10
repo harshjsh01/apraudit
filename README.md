@@ -14,7 +14,11 @@ Multi-page **Vite + TypeScript + Three.js** business website for **APR Audit** (
 ```text
 .
 ├── AGENTS.md                   # Master AI agent guide, conventions, and workflows
-├── package.json                # Vite, TypeScript, Three.js, @oddbird/popover-polyfill, flag-icons
+├── api/                        # Vercel Functions (Node.js runtime) for direct email delivery
+│   ├── _lib/intakeMailer.ts    # Nodemailer/Resend transport, HTML triage template & tag helper
+│   ├── submit-requirement.ts   # POST /api/submit-requirement handler + Custom Metrics
+│   └── submit-enquiry.ts       # POST /api/submit-enquiry handler + Custom Metrics
+├── package.json                # Vite, TypeScript, Three.js, @vercel/functions, nodemailer, flag-icons
 ├── tsconfig.json               # Strict TypeScript configuration
 ├── vite.config.ts              # Multi-page Rollup config (root: src/pages -> dist/)
 ├── vercel.json                 # Vercel static route and security headers config
@@ -74,6 +78,7 @@ AI coding agents and contributors should start with [`AGENTS.md`](AGENTS.md) and
 - [`docs/USER_JOURNEY.md`](docs/USER_JOURNEY.md) — Corporate and audit firm user flows
 - [`docs/SYSTEM_ARCHITECTURE.md`](docs/SYSTEM_ARCHITECTURE.md) — Vite + TypeScript + Three.js MPA architecture and CSS system
 - [`docs/DEPLOYMENT.md`](docs/DEPLOYMENT.md) — Vercel hosting, GoDaddy DNS, and email setup guide
+- [`docs/API_SPEC.md`](docs/API_SPEC.md) — Serverless form endpoints, subject tags, SMTP env vars & metrics
 - [`docs/SECURITY.md`](docs/SECURITY.md) — Confidentiality, privacy, and regulatory boundaries
 - [`docs/tree_structure.md`](docs/tree_structure.md) — Annotated repository map
 - [`docs/KNOWN_ISSUES.md`](docs/KNOWN_ISSUES.md) — Open placeholders and known limitations
