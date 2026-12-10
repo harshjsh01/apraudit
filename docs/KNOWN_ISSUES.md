@@ -42,6 +42,6 @@ This document tracks unresolved placeholders, UX limitations, and technical debt
   - **Locations:** `index.html` and `requirements.html`
   - **Details:** Inline scripts prevent enforcing a strict script-src CSP without `'unsafe-inline'` or hashes/nonces; a few layout tweaks also use inline `style="..."` attributes (e.g., `margin-top:34px`, `max-width:820px`).
 
-- [ ] **`requirements.html` `og:url` Points to Root Instead of `/requirements.html`**
-  - **Location:** `requirements.html` (line 16: `<meta property="og:url" content="https://apraudit.in/">`)
-  - **Details:** `<link rel="canonical">` correctly uses `https://apraudit.in/requirements.html`, while `og:url` points to `https://apraudit.in/`. Consider aligning `og:url` to `https://apraudit.in/requirements.html` on the next content pass.
+- [x] **`requirements.html` `og:url` Points to Root Instead of `/requirements.html`**
+  - **Location:** `requirements.html` (`<meta property="og:url" content="https://apraudit.in/requirements.html" />`)
+  - **Status:** *(Resolved: Aligned `og:url` with `<link rel="canonical">` at `https://apraudit.in/requirements.html`).*

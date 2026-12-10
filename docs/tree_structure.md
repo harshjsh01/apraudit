@@ -21,7 +21,9 @@ apraudit-website/
 ├── robots.txt                 # Search crawler directives and sitemap pointer
 ├── sitemap.xml                # XML sitemap for https://apraudit.in/
 ├── style.css                  # Shared responsive stylesheet and design tokens
+├── vercel.json                # Vercel static hosting and security header config
 └── docs/
+    ├── DEPLOYMENT.md          # Vercel hosting, GoDaddy DNS & email setup guide
     ├── KNOWN_ISSUES.md        # Placeholders, technical debt, and known UX limitations
     ├── PRD.md                 # Functional and non-functional requirements
     ├── SECURITY.md            # Confidentiality, privacy, and regulatory boundaries
@@ -42,6 +44,7 @@ apraudit-website/
 - `index.html` — Primary landing page (`#top`, `#about`, `#platform`, `#jurisdictions`, `#services`, `#faq`, `#contact`, `#legal`, footer) plus inline `#yr` year script and `#enquiry` `mailto:` validator/handler.
 - `requirements.html` — Dedicated requirement submission page (`#req` form: 8 services, 28 jurisdiction checkboxes, entity fields, contact fields, `#consent` checkbox) plus inline `#yr` script and `#req` `mailto:` handler.
 - `style.css` — Single shared stylesheet used by both `index.html` and `requirements.html`. Holds `:root` color tokens, typography, header/hero/grid/card/step/FAQ/form/chip/notice/footer rules, and responsive media queries (`900px`, `760px`, `620px`).
+- `vercel.json` — Vercel deployment config preserving `.html` paths and setting `X-Content-Type-Options`, `X-Frame-Options`, and `Referrer-Policy` headers.
 - `favicon.svg` — `64x64` vector icon (`#0f2a43` rounded rectangle with `#e0b565` Georgia `APR` text).
 - `robots.txt` — Allows all user agents and references `https://apraudit.in/sitemap.xml`.
 - `sitemap.xml` — Lists `https://apraudit.in/` and `https://apraudit.in/requirements.html`.

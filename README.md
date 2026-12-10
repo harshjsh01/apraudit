@@ -13,9 +13,11 @@ Static business website for **APR Audit** (`apraudit.in`) — a platform connect
 ├── favicon.svg         # SVG brand icon
 ├── robots.txt          # Search engine crawler rules and sitemap reference
 ├── sitemap.xml         # XML sitemap for apraudit.in
+├── vercel.json         # Vercel deployment & security headers config
 ├── LICENSE             # Proprietary / All Rights Reserved license
 ├── README.md           # Project documentation
 └── docs/               # Modular product, architecture, security, and task documentation
+    ├── DEPLOYMENT.md
     ├── context.md
     ├── product.md
     ├── PRD.md
@@ -77,6 +79,7 @@ AI coding agents and contributors should start with [`AGENTS.md`](AGENTS.md) and
 - [`docs/product.md`](docs/product.md) & [`docs/PRD.md`](docs/PRD.md) — Product model, personas, and requirements
 - [`docs/USER_JOURNEY.md`](docs/USER_JOURNEY.md) — Corporate and audit firm user flows
 - [`docs/SYSTEM_ARCHITECTURE.md`](docs/SYSTEM_ARCHITECTURE.md) — Static architecture, CSS system, form flow, and SEO setup
+- [`docs/DEPLOYMENT.md`](docs/DEPLOYMENT.md) — Vercel hosting, GoDaddy DNS, and email setup guide
 - [`docs/SECURITY.md`](docs/SECURITY.md) — Confidentiality, privacy, and regulatory boundaries
 - [`docs/tree_structure.md`](docs/tree_structure.md) — Annotated repository map
 - [`docs/KNOWN_ISSUES.md`](docs/KNOWN_ISSUES.md) — Open placeholders and known limitations

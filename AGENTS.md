@@ -95,6 +95,7 @@ When generating code, modifying content, or proposing changes:
 - **Product Requirements (PRD):** [`docs/PRD.md`](docs/PRD.md)
 - **User Journeys:** [`docs/USER_JOURNEY.md`](docs/USER_JOURNEY.md)
 - **System Architecture:** [`docs/SYSTEM_ARCHITECTURE.md`](docs/SYSTEM_ARCHITECTURE.md)
+- **Deployment, DNS & Email:** [`docs/DEPLOYMENT.md`](docs/DEPLOYMENT.md)
 - **Security, Privacy & Compliance:** [`docs/SECURITY.md`](docs/SECURITY.md)
 - **Codebase Tree Structure:** [`docs/tree_structure.md`](docs/tree_structure.md)
 - **Known Issues & Technical Debt:** [`docs/KNOWN_ISSUES.md`](docs/KNOWN_ISSUES.md)
