@@ -87,11 +87,10 @@ export async function POST(request: Request): Promise<Response> {
     }
 
     if (entityCount) {
-      const countNum = Number(entityCount);
-      if (!/^\d{1,3}$/.test(entityCount) || countNum < 1 || countNum > 500) {
+      if (!/^[1-9]\d*$/.test(entityCount)) {
         outcome = 'validation_error';
         return Response.json(
-          { ok: false, error: 'Number of foreign entities must be a whole number between 1 and 500.' },
+          { ok: false, error: 'Number of foreign entities must be a whole number of 1 or more.' },
           { status: 400 }
         );
       }

@@ -107,6 +107,10 @@ export function initForms(prefersMotion: () => boolean): void {
       return /^[\p{L}\p{M} .'-]{2,100}$/u.test(trimmed);
     }
 
+    if (el instanceof HTMLInputElement && el.id === 'n') {
+      return /^[1-9]\d*$/.test(trimmed) && el.checkValidity();
+    }
+
     if (el instanceof HTMLInputElement && el.type === 'tel') {
       return (
         /^\+?[0-9\s\-()]{7,20}$/.test(trimmed) &&
