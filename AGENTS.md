@@ -20,12 +20,12 @@ Your primary mission is to ensure:
 
 When generating code, modifying content, or proposing changes:
 
-- **Static-First Integrity (Phase 1):**
-  - Keep `index.html` and `requirements.html` standalone, fast, accessible, and valid HTML5 with zero build step and zero external runtime dependencies (except an optional conditional Popover polyfill only for older browsers lacking native `popover`).
-  - Keep shared visual rules centralized in `style.css` using the existing CSS custom properties (`--navy`, `--navy2`, `--navy3`, `--ink`, `--muted`, `--line`, `--bg`, `--soft`, `--gold`, `--gold-bright`, `--goldsoft`).
-  - Keep all interactive logic (3D globe canvas, responsive popover navbar, scrollspy, tabs, jurisdiction filters, accessible form validation, and `mailto:` draft composer) centralized in `app.js`.
+- **Vite + TypeScript + Three.js MPA Architecture:**
+  - Keep `index.html`, `platform.html`, `jurisdictions.html`, `services.html`, `requirements.html`, and `contact.html` registered in `vite.config.ts` (`build.rollupOptions.input`) and listed in `public/sitemap.xml`.
+  - Keep shared CSS centralized in `src/styles/main.css` using the `:root` custom properties (`--navy`, `--navy2`, `--navy3`, `--ink`, `--muted`, `--line`, `--bg`, `--soft`, `--gold`, `--gold-bright`, `--goldsoft`).
+  - Keep all interactive logic cleanly typed in `src/` (`src/main.ts`, `src/data/aprData.ts`, `src/ui/interactions.ts`, `src/ui/forms.ts`, and code-split `src/three/globeScene.ts`). Always verify `npm run build` (`tsc --noEmit && vite build`) passes with zero errors before pushing.
 - **Cross-File Consistency:**
-  - Header navigation, footer structure, copyright year script (`#yr`), and the list of 27 jurisdictions are currently duplicated across `index.html` (`#jurisdictions` chips + `<datalist id="countries">`) and `requirements.html` (`<fieldset>` jurisdiction checkboxes + header/footer). Any edit to navigation, footer legal details, contact email (`contact@apraudit.in`), or supported jurisdictions **MUST** be applied identically across both files.
+  - Header navigation, footer structure, and the list of 27 jurisdictions are shared across the 6 HTML pages (`index.html`, `platform.html`, `jurisdictions.html`, `services.html`, `requirements.html`, `contact.html`). Any edit to navigation, footer legal details, contact email (`contact@apraudit.in`), or supported jurisdictions **MUST** be applied consistently across all pages.
 - **Form & Validation Discipline:**
   - Both `#enquiry` (`index.html`) and `#req` (`requirements.html`) use `novalidate` with accessible inline validation (`aria-invalid`, `aria-describedby`, polite live announcements, and `:user-invalid` styling — never `alert()`). On valid submission they compose a `mailto:contact@apraudit.in` URI via `encodeURIComponent` and display an inline **Copy email draft** fallback panel. Do not silently break validation or drop consent enforcement.
 - **Maintain Documentation Integrity:**

@@ -20,9 +20,9 @@
 - [x] **TASK-152:** Add `.editorconfig`, `.gitattributes`, and `.prettierrc`, and format `index.html`, `requirements.html`, `style.css`, and `favicon.svg` to clean multi-line 2-space standards.
 - [x] **TASK-153:** Align `og:url` in `requirements.html` to `https://apraudit.in/requirements.html`, add `vercel.json` security headers, and document Vercel + GoDaddy DNS/Email setup in `docs/DEPLOYMENT.md`.
 - [x] **TASK-154:** Create Vercel project (`apraudit` on team `Y dix`), deploy `main` to `https://apraudit.vercel.app`, and attach `apraudit.in` + `www.apraudit.in`.
-- [x] **TASK-155:** Modernize UI/UX (`style.css`, `app.js`, `index.html`, `requirements.html`) with interactive 3D globe canvas, 3D card perspective, cross-document view transitions, scroll-driven reveals, responsive popover nav + scrollspy, platform tabs, jurisdiction explorer, FYE helper, accessible inline validation, and Copy Email Draft fallback.
-- [ ] **TASK-156:** Replace footer legal entity placeholder in `index.html` and `requirements.html` with client-provided registration details.
-- [ ] **TASK-157:** Verify Vercel SSL turns active on `https://apraudit.in/` and test `contact@apraudit.in` inbox delivery end-to-end.
+- [x] **TASK-155:** Modernize UI/UX with **Vite + TypeScript + Three.js** across 6 dedicated pages (`index.html`, `platform.html`, `jurisdictions.html`, `services.html`, `requirements.html`, `contact.html`), interactive 3D WebGL globe, service bundle builder, jurisdiction explorer, cross-document view transitions, accessible inline validation, and Copy Email Draft fallback.
+- [x] **TASK-156:** Configure GoDaddy DNS (`@` `A`, `www` `CNAME`, `MX`, `SPF`), verify `apraudit.in` + `www.apraudit.in` SSL on Vercel, and configure Vercel project for Vite (`dist/`).
+- [ ] **TASK-157:** Replace footer legal entity placeholder across all 6 HTML pages with client-provided registration details and test `contact@apraudit.in` inbox delivery end-to-end.
 
 ---
 

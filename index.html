@@ -9,7 +9,7 @@
       content="APR Audit is a platform that connects Indian corporates with international audit and advisory firms for the audited financial statements behind the RBI Annual Performance Report (APR), and processes the audit on their behalf."
     />
     <link rel="canonical" href="https://apraudit.in/" />
-    <link rel="icon" href="favicon.svg" type="image/svg+xml" />
+    <link rel="icon" href="/favicon.svg" type="image/svg+xml" />
     <meta property="og:title" content="APR Audit" />
     <meta
       property="og:description"
@@ -18,15 +18,14 @@
     <meta property="og:url" content="https://apraudit.in/" />
     <meta property="og:type" content="website" />
     <meta name="theme-color" content="#0a1f33" />
-    <link rel="stylesheet" href="style.css" />
-    <script src="app.js" defer></script>
+    <script type="module" src="/src/main.ts"></script>
   </head>
   <body>
     <div class="scroll-progress" aria-hidden="true"></div>
 
     <header class="site-header">
       <div class="wrap header-inner">
-        <a class="brand" href="#top">
+        <a class="brand" href="index.html">
           <span class="brand-mark" aria-hidden="true">APR</span>
           <span>APR<span class="dot">.</span>Audit</span>
         </a>
@@ -51,12 +50,11 @@
           </button>
 
           <ul id="site-menu" class="site-menu" popover="auto">
-            <li><a href="#about">About</a></li>
-            <li><a href="#platform">Platform</a></li>
-            <li><a href="#jurisdictions">Countries</a></li>
-            <li><a href="#services">Services</a></li>
-            <li><a href="#faq">FAQ</a></li>
-            <li><a href="#contact">Contact</a></li>
+            <li><a href="index.html" aria-current="page">Overview</a></li>
+            <li><a href="platform.html">Platform</a></li>
+            <li><a href="jurisdictions.html">Jurisdictions</a></li>
+            <li><a href="services.html">Services</a></li>
+            <li><a href="contact.html">Contact</a></li>
             <li><a class="cta" href="requirements.html">Submit requirement</a></li>
           </ul>
         </nav>
@@ -78,7 +76,7 @@
             </p>
             <div class="btns">
               <a class="btn gold" href="requirements.html">Submit your requirement</a>
-              <a class="btn ghost" href="#platform">How the platform works</a>
+              <a class="btn ghost" href="platform.html">How the platform works</a>
             </div>
             <div class="hero-metrics">
               <div class="metric">
@@ -100,23 +98,26 @@
             <div class="globe-header">
               <span class="globe-badge">
                 <span class="globe-dot" aria-hidden="true"></span>
-                Global APR Audit Network
+                3D Global APR Audit Network
               </span>
               <button id="globe-toggle" class="globe-toggle" type="button">Pause rotation</button>
             </div>
-            <canvas
-              id="apr-globe"
-              aria-label="Interactive 3D globe connecting India with international audit jurisdictions"
-            ></canvas>
+            <div class="globe-viewport">
+              <canvas
+                id="apr-globe"
+                aria-label="Interactive Three.js 3D globe connecting India with global overseas investment hubs"
+              ></canvas>
+              <div id="globe-labels" class="globe-labels" aria-hidden="true"></div>
+            </div>
             <div class="globe-caption">
               <span id="globe-focus">India → 27+ Jurisdictions</span>
-              <span>Drag globe to rotate</span>
+              <span>Drag 3D globe to rotate</span>
             </div>
           </div>
         </div>
       </section>
 
-      <section id="about" tabindex="-1">
+      <section id="about">
         <div class="wrap">
           <div class="eyebrow">The name</div>
           <h2>APR stands for what we do, and what the regulator asks for.</h2>
@@ -191,102 +192,70 @@
         </div>
       </section>
 
-      <section id="platform" class="alt" tabindex="-1">
+      <section class="alt">
         <div class="wrap">
-          <div class="eyebrow">The platform</div>
-          <h2>One place to find an auditor for the APR.</h2>
+          <div class="eyebrow">Explore the platform</div>
+          <h2>Dedicated workspaces for every stage of your APR cycle.</h2>
           <p class="lead">
-            Corporates describe the foreign entity and the audit they need. APR Audit connects them
-            to an international audit or advisory firm in that jurisdiction and processes the audit
-            on the firm's behalf.
+            Dive directly into our operating model, global jurisdiction coverage, full overseas entity
+            service suite, or requirement intake.
           </p>
 
-          <div class="grid g2" style="margin-top: 34px; align-items: start">
-            <div class="panel-card reveal">
-              <h3>How it works</h3>
-              <ol class="steps" style="margin-top: 18px">
-                <li>
-                  <strong>Tell us about the foreign entity</strong>
-                  <span>
-                    Country, financial year end, size and nature of business, and the reporting
-                    timeline.
-                  </span>
-                </li>
-                <li>
-                  <strong>We match the right firm</strong>
-                  <span>
-                    An international audit or advisory firm that is qualified and active in that
-                    jurisdiction.
-                  </span>
-                </li>
-                <li>
-                  <strong>We process the audit</strong>
-                  <span>
-                    APR Audit coordinates scoping, information requests and processing on behalf of
-                    the international firm, which issues the audit report.
-                  </span>
-                </li>
-                <li>
-                  <strong>Use the audited accounts for the APR</strong>
-                  <span>We can support the reporting through your Authorised Dealer bank.</span>
-                </li>
-              </ol>
+          <div class="grid g4" style="margin-top: 34px">
+            <div class="card-stage">
+              <div class="card reveal" data-tilt>
+                <a class="card-link" href="platform.html">
+                  <div>
+                    <h3>How the platform works</h3>
+                    <p>
+                      4-step audit processing workflow, corporate &amp; audit firm roles, and
+                      regulatory FAQs.
+                    </p>
+                  </div>
+                  <span class="card-cta">Explore platform →</span>
+                </a>
+              </div>
             </div>
-
-            <div class="tabs reveal" style="margin-top: 0">
-              <div class="tablist" role="tablist" aria-label="Platform participants">
-                <button
-                  type="button"
-                  role="tab"
-                  id="tab-corp"
-                  aria-selected="true"
-                  tabindex="0"
-                >
-                  For corporates
-                </button>
-                <button
-                  type="button"
-                  role="tab"
-                  id="tab-firm"
-                  aria-selected="false"
-                  tabindex="-1"
-                >
-                  For audit firms
-                </button>
-              </div>
-
-              <div role="tabpanel" aria-labelledby="tab-corp" tabindex="0">
-                <div class="panel-card">
-                  <h3>For corporates &amp; resident investors</h3>
-                  <ul class="tick" style="margin-top: 14px">
-                    <li>Indian companies, LLPs and other residents with overseas direct investment</li>
-                    <li>One point of contact across many jurisdictions</li>
-                    <li>Help scoping the audit around what the APR needs</li>
-                  </ul>
-                  <div class="btns" style="margin-top: 22px">
-                    <a class="btn gold" href="requirements.html">Submit requirement</a>
+            <div class="card-stage">
+              <div class="card reveal" data-tilt>
+                <a class="card-link" href="jurisdictions.html">
+                  <div>
+                    <h3>27+ Jurisdictions</h3>
+                    <p>
+                      Search and filter overseas investment hubs across Asia-Pacific, EMEA, and the
+                      Americas.
+                    </p>
                   </div>
-                </div>
+                  <span class="card-cta">Browse countries →</span>
+                </a>
               </div>
-
-              <div role="tabpanel" aria-labelledby="tab-firm" hidden="until-found">
-                <div class="panel-card">
-                  <h3>For international audit &amp; advisory firms</h3>
-                  <ul class="tick" style="margin-top: 14px">
-                    <li>
-                      International audit and advisory firms that audit overseas subsidiaries and
-                      JVs of Indian groups
-                    </li>
-                    <li>
-                      APR Audit handles intake and processing on your behalf, so you focus on the
-                      audit opinion
-                    </li>
-                    <li>Register your interest using the contact form below</li>
-                  </ul>
-                  <div class="btns" style="margin-top: 22px">
-                    <a class="btn navy" href="#contact">Register firm interest</a>
+            </div>
+            <div class="card-stage">
+              <div class="card reveal" data-tilt>
+                <a class="card-link" href="services.html">
+                  <div>
+                    <h3>7 Service lines</h3>
+                    <p>
+                      Bundle APR audit, corporate tax, valuation, VAT, secretarial, directorship,
+                      and advisory.
+                    </p>
                   </div>
-                </div>
+                  <span class="card-cta">Build service scope →</span>
+                </a>
+              </div>
+            </div>
+            <div class="card-stage">
+              <div class="card reveal" data-tilt>
+                <a class="card-link" href="requirements.html">
+                  <div>
+                    <h3>Submit requirement</h3>
+                    <p>
+                      Send a structured brief for your foreign entity and receive firm matching
+                      options.
+                    </p>
+                  </div>
+                  <span class="card-cta">Start requirement →</span>
+                </a>
               </div>
             </div>
           </div>
@@ -296,387 +265,6 @@
             advisory firms. The audit report on a foreign entity is issued by the participating
             audit firm, which is responsible for its opinion.
           </div>
-        </div>
-      </section>
-
-      <section id="jurisdictions" tabindex="-1">
-        <div class="wrap">
-          <div class="eyebrow">Jurisdictions</div>
-          <h2>Where Indian corporates invest, we connect you to local firms.</h2>
-          <p class="lead">
-            Audit and advisory support across the main destinations for Indian overseas investment,
-            and more on request.
-          </p>
-
-          <div class="explorer-controls">
-            <div class="filter-pills" role="group" aria-label="Filter jurisdictions by region">
-              <button class="pill" type="button" data-region-filter="all" aria-pressed="true">
-                All (27)
-              </button>
-              <button class="pill" type="button" data-region-filter="apac" aria-pressed="false">
-                Asia-Pacific
-              </button>
-              <button class="pill" type="button" data-region-filter="emea" aria-pressed="false">
-                Europe, Middle East &amp; Africa
-              </button>
-              <button class="pill" type="button" data-region-filter="americas" aria-pressed="false">
-                Americas
-              </button>
-            </div>
-            <div class="search-box">
-              <label for="jur-search" class="visually-hidden">Search jurisdictions</label>
-              <input id="jur-search" type="search" placeholder="Filter countries (e.g. UAE, USA)" />
-            </div>
-          </div>
-
-          <p class="note" id="jur-count" style="margin: 14px 0 0">
-            Showing all 27 featured jurisdictions (click any country to start a requirement)
-          </p>
-
-          <div class="chips">
-            <a class="chip" data-region="apac" href="requirements.html?country=Australia">Australia</a>
-            <a class="chip" data-region="emea" href="requirements.html?country=Belgium">Belgium</a>
-            <a class="chip" data-region="americas" href="requirements.html?country=Brazil">Brazil</a>
-            <a class="chip" data-region="americas" href="requirements.html?country=Canada">Canada</a>
-            <a class="chip" data-region="apac" href="requirements.html?country=China">China</a>
-            <a class="chip" data-region="emea" href="requirements.html?country=France">France</a>
-            <a class="chip" data-region="emea" href="requirements.html?country=Germany">Germany</a>
-            <a class="chip" data-region="apac" href="requirements.html?country=Hong%20Kong">Hong Kong</a>
-            <a class="chip" data-region="apac" href="requirements.html?country=Indonesia">Indonesia</a>
-            <a class="chip" data-region="emea" href="requirements.html?country=Ireland">Ireland</a>
-            <a class="chip" data-region="apac" href="requirements.html?country=Korea">Korea</a>
-            <a class="chip" data-region="apac" href="requirements.html?country=Malaysia">Malaysia</a>
-            <a class="chip" data-region="emea" href="requirements.html?country=Mauritius">Mauritius</a>
-            <a class="chip" data-region="emea" href="requirements.html?country=Netherlands">Netherlands</a>
-            <a class="chip" data-region="apac" href="requirements.html?country=New%20Zealand">New Zealand</a>
-            <a class="chip" data-region="emea" href="requirements.html?country=Norway">Norway</a>
-            <a class="chip" data-region="apac" href="requirements.html?country=Philippines">Philippines</a>
-            <a class="chip" data-region="emea" href="requirements.html?country=Saudi%20Arabia">Saudi Arabia</a>
-            <a class="chip" data-region="apac" href="requirements.html?country=Singapore">Singapore</a>
-            <a class="chip" data-region="emea" href="requirements.html?country=Spain">Spain</a>
-            <a class="chip" data-region="apac" href="requirements.html?country=Sri%20Lanka">Sri Lanka</a>
-            <a class="chip" data-region="emea" href="requirements.html?country=Sweden">Sweden</a>
-            <a class="chip" data-region="emea" href="requirements.html?country=Switzerland">Switzerland</a>
-            <a class="chip" data-region="emea" href="requirements.html?country=UAE">UAE</a>
-            <a class="chip" data-region="emea" href="requirements.html?country=UK">UK</a>
-            <a class="chip" data-region="americas" href="requirements.html?country=USA">USA</a>
-            <a class="chip" data-region="apac" href="requirements.html?country=Vietnam">Vietnam</a>
-            <a class="chip more" href="requirements.html?country=Other">and other jurisdictions →</a>
-          </div>
-        </div>
-      </section>
-
-      <section id="services" class="alt" tabindex="-1">
-        <div class="wrap">
-          <div class="eyebrow">Services</div>
-          <h2>Everything an overseas entity needs, through one platform.</h2>
-          <p class="lead">
-            Most corporates with foreign subsidiaries need more than an audit. Select any service
-            below to start a tailored requirement.
-          </p>
-          <div class="grid g3" style="margin-top: 34px">
-            <div class="card-stage">
-              <div class="card reveal" data-tilt>
-                <a
-                  class="card-link"
-                  href="requirements.html?service=APR%20audit%20and%20reporting"
-                >
-                  <div>
-                    <h3>APR audit and reporting</h3>
-                    <p>
-                      Audited financial statements of the foreign entity, processed through an
-                      international audit firm, and support with the Annual Performance Report.
-                    </p>
-                  </div>
-                  <span class="card-cta">Request this service →</span>
-                </a>
-              </div>
-            </div>
-            <div class="card-stage">
-              <div class="card reveal" data-tilt>
-                <a class="card-link" href="requirements.html?service=Tax%20filing">
-                  <div>
-                    <h3>Tax filing</h3>
-                    <p>
-                      Income tax and corporate tax filings for foreign entities, coordinated with
-                      local firms.
-                    </p>
-                  </div>
-                  <span class="card-cta">Request this service →</span>
-                </a>
-              </div>
-            </div>
-            <div class="card-stage">
-              <div class="card reveal" data-tilt>
-                <a class="card-link" href="requirements.html?service=Valuation">
-                  <div>
-                    <h3>Valuation</h3>
-                    <p>
-                      Valuation reports for overseas investments, share issues, transfers and
-                      restructurings.
-                    </p>
-                  </div>
-                  <span class="card-cta">Request this service →</span>
-                </a>
-              </div>
-            </div>
-            <div class="card-stage">
-              <div class="card reveal" data-tilt>
-                <a class="card-link" href="requirements.html?service=Local%20VAT%20filing">
-                  <div>
-                    <h3>Local VAT filing</h3>
-                    <p>
-                      VAT, GST and similar indirect tax registrations and returns in the foreign
-                      jurisdiction.
-                    </p>
-                  </div>
-                  <span class="card-cta">Request this service →</span>
-                </a>
-              </div>
-            </div>
-            <div class="card-stage">
-              <div class="card reveal" data-tilt>
-                <a class="card-link" href="requirements.html?service=Secretarial%20services">
-                  <div>
-                    <h3>Secretarial services</h3>
-                    <p>
-                      Company secretarial support, statutory registers, annual filings and registered
-                      office where needed.
-                    </p>
-                  </div>
-                  <span class="card-cta">Request this service →</span>
-                </a>
-              </div>
-            </div>
-            <div class="card-stage">
-              <div class="card reveal" data-tilt>
-                <a class="card-link" href="requirements.html?service=Directorship%20services">
-                  <div>
-                    <h3>Directorship services</h3>
-                    <p>
-                      Local director appointments for foreign entities, where the jurisdiction
-                      requires them.
-                    </p>
-                  </div>
-                  <span class="card-cta">Request this service →</span>
-                </a>
-              </div>
-            </div>
-            <div class="card-stage">
-              <div class="card reveal" data-tilt>
-                <a class="card-link" href="requirements.html?service=Advisory">
-                  <div>
-                    <h3>Advisory</h3>
-                    <p>
-                      Reporting readiness, overseas investment structures and compliance under the
-                      overseas investment regulations.
-                    </p>
-                  </div>
-                  <span class="card-cta">Request this service →</span>
-                </a>
-              </div>
-            </div>
-          </div>
-          <div class="btns">
-            <a class="btn navy" href="requirements.html">Submit your requirement</a>
-          </div>
-        </div>
-      </section>
-
-      <section id="faq" tabindex="-1">
-        <div class="wrap" style="max-width: 860px">
-          <div class="faq-header">
-            <div>
-              <div class="eyebrow">Questions</div>
-              <h2 style="margin-bottom: 0">Frequently asked</h2>
-            </div>
-            <button
-              class="btn subtle"
-              type="button"
-              commandfor="faq"
-              command="--toggle-all"
-              aria-expanded="false"
-            >
-              <span class="expand">Expand all</span>
-              <span class="collapse">Collapse all</span>
-            </button>
-          </div>
-          <details>
-            <summary>What is the APR?</summary>
-            <p>
-              The Annual Performance Report is a yearly return that a person resident in India with
-              an overseas direct investment files for each foreign entity, through its Authorised
-              Dealer bank, under the Foreign Exchange Management (Overseas Investment) Regulations,
-              2022.
-            </p>
-          </details>
-          <details>
-            <summary>When is it due?</summary>
-            <p>
-              Generally by 31 December each year, for the foreign entity's accounting year that
-              ended on or before the preceding 31 March. Where the foreign entity's accounting year
-              ends on 31 December, the APR is due by 31 December of the following year. Please
-              confirm the position for your case.
-            </p>
-          </details>
-          <details>
-            <summary>Does the APR need audited accounts?</summary>
-            <p>
-              The APR is based on the audited financial statements of the foreign entity. Who may
-              audit them, and in which circumstances, depends on the facts of the investment and on
-              the current regulations and RBI directions. We help you work out what applies and who
-              can do it.
-            </p>
-          </details>
-          <details>
-            <summary>Is APR Audit a CA or audit firm?</summary>
-            <p>
-              No. APR Audit is a platform. We connect corporates with international audit and
-              advisory firms and process the audit on their behalf. The audit opinion and report
-              come from the participating audit firm.
-            </p>
-          </details>
-          <details>
-            <summary>I am an audit firm. How do I join?</summary>
-            <p>
-              Use the contact form below, choose "Audit or advisory firm", and tell us the
-              jurisdictions you cover.
-            </p>
-          </details>
-        </div>
-      </section>
-
-      <section id="contact" tabindex="-1">
-        <div class="wrap">
-          <div class="eyebrow">Contact</div>
-          <h2>General enquiries</h2>
-          <p class="lead">
-            For a specific engagement, please use the
-            <a href="requirements.html">requirement form</a>.
-          </p>
-          <div class="grid split" style="margin-top: 28px; align-items: start">
-            <form id="enquiry" novalidate>
-              <div class="row">
-                <div class="field">
-                  <label for="name">Your name</label>
-                  <input
-                    id="name"
-                    name="name"
-                    autocomplete="name"
-                    required
-                    data-error="name-error"
-                  />
-                  <span id="name-error" class="error-msg">Please enter your name.</span>
-                </div>
-                <div class="field">
-                  <label for="org">Organisation</label>
-                  <input id="org" name="org" autocomplete="organization" />
-                </div>
-              </div>
-              <div class="row">
-                <div class="field">
-                  <label for="role">I am a</label>
-                  <select id="role" name="role">
-                    <option>Corporate or investor</option>
-                    <option>Audit or advisory firm</option>
-                    <option>Other</option>
-                  </select>
-                </div>
-                <div class="field">
-                  <label for="country">Country of foreign entity</label>
-                  <input
-                    id="country"
-                    name="country"
-                    placeholder="e.g. UAE, UK, USA"
-                    list="countries"
-                  />
-                  <datalist id="countries">
-                    <option value="Australia"></option>
-                    <option value="Belgium"></option>
-                    <option value="Brazil"></option>
-                    <option value="Canada"></option>
-                    <option value="China"></option>
-                    <option value="France"></option>
-                    <option value="Germany"></option>
-                    <option value="Hong Kong"></option>
-                    <option value="Indonesia"></option>
-                    <option value="Ireland"></option>
-                    <option value="Korea"></option>
-                    <option value="Malaysia"></option>
-                    <option value="Mauritius"></option>
-                    <option value="Netherlands"></option>
-                    <option value="New Zealand"></option>
-                    <option value="Norway"></option>
-                    <option value="Philippines"></option>
-                    <option value="Saudi Arabia"></option>
-                    <option value="Singapore"></option>
-                    <option value="Spain"></option>
-                    <option value="Sri Lanka"></option>
-                    <option value="Sweden"></option>
-                    <option value="Switzerland"></option>
-                    <option value="UAE"></option>
-                    <option value="UK"></option>
-                    <option value="USA"></option>
-                    <option value="Vietnam"></option>
-                  </datalist>
-                </div>
-              </div>
-              <div class="field">
-                <label for="email">Your email</label>
-                <input
-                  id="email"
-                  name="email"
-                  type="email"
-                  autocomplete="email"
-                  required
-                  data-error="email-error"
-                />
-                <span id="email-error" class="error-msg">Please enter a valid email address.</span>
-              </div>
-              <div class="field">
-                <label for="msg">How can we help?</label>
-                <textarea id="msg" name="msg"></textarea>
-              </div>
-              <div>
-                <button class="btn gold" type="submit">Send enquiry</button>
-                <p class="note" style="margin: 12px 0 0">
-                  This opens your email app with the enquiry ready to send to us. Please do not
-                  include confidential financial information in your first message.
-                </p>
-                <div id="enquiry-status" class="draft-status" hidden></div>
-              </div>
-            </form>
-            <div class="contactbox">
-              <h3>APR Audit</h3>
-              <p>Mumbai, India</p>
-              <p>Email: <a href="mailto:contact@apraudit.in">contact@apraudit.in</a></p>
-              <p style="margin: 0; font-size: 0.9rem">We aim to reply within two working days.</p>
-            </div>
-          </div>
-        </div>
-      </section>
-
-      <section class="alt legal" id="legal" tabindex="-1">
-        <div class="wrap" style="max-width: 860px">
-          <h2>Disclaimer and privacy</h2>
-          <h3>Disclaimer</h3>
-          <p>
-            The information on this website is general and is provided for information only. It is
-            not legal, tax or professional advice, and it does not create a professional relationship.
-            Regulatory requirements under FEMA, the Overseas Investment Rules and Regulations and
-            RBI directions change from time to time, so please check the current position before
-            acting. APR Audit is a platform that processes audits on behalf of international audit
-            and advisory firms. Audit opinions and reports are issued by those firms, which are
-            independent of APR Audit and responsible for their own work. Coverage of a jurisdiction
-            depends on the availability of a participating firm.
-          </p>
-          <h3>Privacy</h3>
-          <p>
-            We collect only the details you choose to send us through email or the contact form, and
-            use them to respond to your enquiry. We do not sell personal information. To ask us to
-            delete your details, write to
-            <a href="mailto:contact@apraudit.in">contact@apraudit.in</a>.
-          </p>
         </div>
       </section>
     </main>
@@ -690,6 +278,13 @@
               Advising &middot; Processing accounts &middot; Reporting &middot; Audit
             </p>
             <p style="margin: 0">[Legal entity name and registration details to be inserted here]</p>
+            <div class="footer-links">
+              <a href="platform.html">Platform &amp; FAQ</a>
+              <a href="jurisdictions.html">Jurisdictions</a>
+              <a href="services.html">Services</a>
+              <a href="requirements.html">Submit Requirement</a>
+              <a href="contact.html#legal">Disclaimer &amp; Privacy</a>
+            </div>
           </div>
           <div>
             <h4>Contact</h4>

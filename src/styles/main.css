@@ -98,7 +98,7 @@ a {
 }
 
 section {
-  padding: 84px 0;
+  padding: 82px 0;
   position: relative;
 }
 
@@ -189,7 +189,7 @@ section {
   position: sticky;
   top: 0;
   z-index: 50;
-  background: rgba(255, 255, 255, 0.9);
+  background: rgba(255, 255, 255, 0.92);
   backdrop-filter: blur(12px);
   border-bottom: 1px solid var(--line);
 }
@@ -241,7 +241,6 @@ section {
   display: flex;
   align-items: center;
   gap: 10px;
-  scroll-target-group: auto;
 }
 
 .menu-button {
@@ -302,7 +301,7 @@ section {
   background: var(--soft);
 }
 
-.site-menu a:is(:target-current, .target-current, [aria-current="page"]) {
+.site-menu a[aria-current="page"] {
   color: var(--navy);
   font-weight: 700;
   background: var(--goldsoft);
@@ -326,7 +325,6 @@ section {
   color: #fff;
 }
 
-/* Conditional popover fallback styling */
 @supports not selector(:popover-open) {
   [popover]:not(.\:popover-open) {
     display: none;
@@ -370,12 +368,12 @@ section {
   font-size: 0.93rem;
 }
 
-.site-header.is-wide .site-menu a:is(:target-current, .target-current) {
+.site-header.is-wide .site-menu a[aria-current="page"]:not(.cta) {
   background: transparent;
   color: var(--navy);
 }
 
-.site-header.is-wide .site-menu a:is(:target-current, .target-current)::after {
+.site-header.is-wide .site-menu a[aria-current="page"]:not(.cta)::after {
   content: "";
   position: absolute;
   inset-inline: 12px;
@@ -392,20 +390,65 @@ section {
   border-radius: 8px;
 }
 
-/* Hero Section with Interactive 3D Globe */
+/* Subpage Banner Header */
+.page-hero {
+  background:
+    radial-gradient(circle at 85% 20%, rgba(224, 181, 101, 0.16), transparent 45%),
+    linear-gradient(155deg var(--in-oklab), #071626 0%, var(--navy) 55%, var(--navy2) 100%);
+  color: #fff;
+  padding: 58px 0 62px;
+}
+
+.page-hero h1 {
+  color: #fff;
+  font-size: clamp(1.9rem, 4vw, 2.75rem);
+  max-width: 780px;
+}
+
+.page-hero .lead {
+  color: #ccdaea;
+}
+
+.page-hero .eyebrow {
+  color: var(--gold-bright);
+}
+
+.page-hero .eyebrow::before {
+  background: var(--gold-bright);
+}
+
+.breadcrumb {
+  display: inline-flex;
+  align-items: center;
+  gap: 8px;
+  margin-bottom: 14px;
+  font-size: 0.84rem;
+  color: #b7c8da;
+}
+
+.breadcrumb a {
+  color: var(--gold-bright);
+  text-decoration: none;
+}
+
+.breadcrumb a:hover {
+  text-decoration: underline;
+}
+
+/* Main Hero with Three.js 3D Globe */
 .hero {
   background:
     radial-gradient(circle at 80% 28%, rgba(224, 181, 101, 0.16), transparent 48%),
     radial-gradient(circle at 12% 85%, rgba(15, 118, 110, 0.22), transparent 45%),
     linear-gradient(155deg var(--in-oklab), #071626 0%, var(--navy) 48%, var(--navy2) 100%);
   color: #fff;
-  padding: 72px 0 82px;
+  padding: 68px 0 78px;
   overflow: hidden;
 }
 
 .hero-grid {
   display: grid;
-  grid-template-columns: 1.15fr 0.85fr;
+  grid-template-columns: 1.12fr 0.88fr;
   gap: 44px;
   align-items: center;
 }
@@ -447,7 +490,7 @@ section {
 .metric strong {
   display: block;
   font-family: Georgia, serif;
-  font-size: 1.35rem;
+  font-size: 1.3rem;
   color: var(--gold-bright);
   line-height: 1.2;
 }
@@ -521,11 +564,11 @@ section {
   background: var(--soft);
 }
 
-/* 3D Globe Stage */
+/* Three.js 3D Globe Stage */
 .globe-stage {
   position: relative;
   border-radius: 18px;
-  background: radial-gradient(circle at 50% 45%, rgba(27, 67, 104, 0.65), rgba(7, 22, 38, 0.9));
+  background: radial-gradient(circle at 50% 45%, rgba(27, 67, 104, 0.65), rgba(7, 22, 38, 0.92));
   border: 1px solid rgba(255, 255, 255, 0.16);
   padding: 18px;
   box-shadow: 0 28px 60px rgba(0, 0, 0, 0.35), inset 0 1px 0 rgba(255, 255, 255, 0.14);
@@ -575,16 +618,52 @@ section {
   background: rgba(255, 255, 255, 0.16);
 }
 
+.globe-viewport {
+  position: relative;
+  width: 100%;
+  height: 340px;
+  overflow: hidden;
+}
+
 #apr-globe {
   display: block;
   width: 100%;
-  height: 320px;
+  height: 100%;
   cursor: grab;
   touch-action: pan-y;
 }
 
 #apr-globe:active {
   cursor: grabbing;
+}
+
+.globe-labels {
+  position: absolute;
+  inset: 0;
+  pointer-events: none;
+}
+
+.globe-pin {
+  position: absolute;
+  top: 0;
+  left: 0;
+  padding: 2px 7px;
+  border-radius: 999px;
+  background: rgba(10, 31, 51, 0.78);
+  border: 1px solid rgba(224, 181, 101, 0.42);
+  color: #eef4fb;
+  font-size: 0.7rem;
+  font-weight: 600;
+  white-space: nowrap;
+  margin: -10px 0 0 8px;
+  transition: opacity 0.15s ease;
+}
+
+.globe-pin.is-primary {
+  background: rgba(185, 129, 42, 0.92);
+  border-color: #fff;
+  color: #fff;
+  font-weight: 700;
 }
 
 .globe-caption {
@@ -615,8 +694,8 @@ section {
     grid-template-columns: 1fr;
   }
 
-  #apr-globe {
-    height: 260px;
+  .globe-viewport {
+    height: 270px;
   }
 }
 
@@ -685,6 +764,7 @@ section {
   border: 1px solid var(--line);
   border-radius: 14px;
   padding: 26px;
+  height: 100%;
   box-shadow: var(--shadow-sm);
   transition: box-shadow 0.25s ease, border-color 0.25s ease, transform 0.25s ease;
 }
@@ -896,14 +976,13 @@ ul.tick li::before {
   color: #4a3a1b;
 }
 
-/* Interactive Jurisdiction Explorer */
+/* Interactive Jurisdiction Explorer & Service Bundle */
 .explorer-controls {
   display: flex;
   flex-wrap: wrap;
   justify-content: space-between;
   align-items: center;
   gap: 14px;
-  margin-top: 26px;
 }
 
 .filter-pills {
@@ -982,6 +1061,38 @@ ul.tick li::before {
 
 .chip[hidden] {
   display: none;
+}
+
+.service-select-row {
+  display: flex;
+  align-items: center;
+  gap: 8px;
+  margin-top: 12px;
+  padding-top: 12px;
+  border-top: 1px solid var(--line);
+  font-size: 0.88rem;
+  font-weight: 600;
+  color: var(--navy);
+  cursor: pointer;
+}
+
+.service-select-row input {
+  width: auto;
+  accent-color: var(--navy);
+}
+
+.bundle-bar {
+  margin-top: 28px;
+  background: #fff;
+  border: 1px solid var(--line);
+  border-radius: 14px;
+  padding: 20px 24px;
+  box-shadow: var(--shadow-md);
+  display: flex;
+  flex-wrap: wrap;
+  align-items: center;
+  justify-content: space-between;
+  gap: 16px;
 }
 
 /* Deadline Helper Strip */
@@ -1326,6 +1437,23 @@ footer h4 {
   color: #fff;
   margin: 0 0 0.5em;
   font-size: 0.95rem;
+}
+
+.footer-links {
+  display: flex;
+  flex-wrap: wrap;
+  gap: 16px;
+  margin-top: 12px;
+}
+
+.footer-links a {
+  color: #c5d4e6;
+  text-decoration: none;
+}
+
+.footer-links a:hover {
+  color: var(--gold-bright);
+  text-decoration: underline;
 }
 
 .legal h3 {

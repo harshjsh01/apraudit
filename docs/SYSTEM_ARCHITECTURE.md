@@ -5,35 +5,29 @@
 
 ---
 
-## 1. Current Architecture (Phase 1 — Static Multi-Page Site)
+## 1. Current Architecture (Vite + TypeScript + Three.js Multi-Page App)
 
-APR Audit is currently implemented as a **zero-build, zero-backend static web application** served directly from static file hosting (locally verified via `python -m http.server 8080`).
+APR Audit is built as a **6-page Vite + TypeScript Multi-Page Application (MPA)** deployed as static assets (`dist/`) on Vercel (`https://apraudit.in/`).
 
 ```text
-+---------------------------------------------------------------+
-|                        Visitor Browser                        |
-|                                                               |
-|  index.html ◄──── navigation / links ────► requirements.html  |
-|      │                                           │            |
-|      └─────────────► style.css & favicon.svg ◄───┘            |
-|      │                                           │            |
-|  Inline JS (#enquiry)                    Inline JS (#req)     |
-|  - validates name & email                - validates company, |
-|  - builds mailto: URI                      cname, email, svc, |
-|      │                                     jur, consent       |
-|      └───────────────────┬───────────────────────┘            |
-|                          ▼                                    |
-|         mailto:contact@apraudit.in (Local Mail Client)        |
-+---------------------------------------------------------------+
++-------------------------------------------------------------------------+
+|                            Visitor Browser                              |
+|                                                                         |
+|  index.html ──► platform.html ──► jurisdictions.html ──► services.html  |
+|      │                                                         │        |
+|      ├──► src/main.ts + src/styles/main.css (@view-transition) ◄┘       |
+|      ├──► src/three/globeScene.ts (Three.js WebGL — lazy on index.html) |
+|      └──► requirements.html / contact.html                              |
+|               │                                                         |
+|               ▼                                                         |
+|   Accessible Validation + mailto:contact@apraudit.in + Copy Draft UI    |
++-------------------------------------------------------------------------+
 ```
 
 ### 1.1 Key Characteristics
-- **No Build Pipeline:** Direct HTML/CSS/SVG files can be deployed as-is to any static CDN/web host (GitHub Pages, Cloudflare Pages, Netlify, Nginx, S3/CloudFront).
-- **No External Assets:** Zero external fonts, icon libraries, analytics scripts, or CSS/JS CDNs.
-- **Native Browser Primitives:**
-  - Accordion FAQs use native `<details>` and `<summary>` with CSS pseudo-elements (`+` / `\2212`) — zero JS required.
-  - Country autocomplete on `index.html#contact` uses native `<datalist id="countries">`.
-  - Smooth scrolling via `html { scroll-behavior: smooth; }` and `:target { scroll-margin-top: 76px; }` to account for the `64px` sticky header.
+- **Multi-Page Rollup Build (`vite.config.ts`):** Compiles 6 clean HTML entrypoints (`index.html`, `platform.html`, `jurisdictions.html`, `services.html`, `requirements.html`, `contact.html`) with strict TypeScript checking (`tsc --noEmit && vite build`).
+- **Code-Split Three.js WebGL Scene:** `src/three/globeScene.ts` is dynamically imported in `src/main.ts` only when `#apr-globe` is present (`index.html`), keeping all other pages lightweight.
+- **Native Browser Primitives:** Cross-document `@view-transition`, scroll-driven CSS reveals, native `<details>`/`<summary>` accordions with `::details-content` animation, and a single-tree `<nav>` switching between inline links and anchored `popover="auto"` menu.
 
 ---
 

@@ -18,11 +18,12 @@
 - **Regulatory Domain:**
   - Under India's **Foreign Exchange Management (Overseas Investment) Regulations, 2022**, a person resident in India with an overseas direct investment (ODI) must file an **Annual Performance Report (APR)** for each foreign entity through its Authorised Dealer (AD) bank, typically based on audited financial statements of the foreign entity.
 - **Current Technology Stack:**
-  - **Markup:** Semantic HTML5 (`index.html`, `requirements.html`)
-  - **Styling:** Vanilla CSS3 (`style.css`) with CSS custom properties, CSS Grid, Flexbox, and native `<details>`/`<summary>` accordions
-  - **Scripting:** Minimal inline vanilla JavaScript (dynamic copyright year + form validation + `mailto:` draft composer)
-  - **Assets & SEO:** Inline SVG favicon (`favicon.svg`), `robots.txt`, `sitemap.xml`, OpenGraph & canonical meta tags
-  - **Hosting / Runtime Dependencies:** None (pure static files; runs locally via `python -m http.server 8080` or any static host)
+  - **Build & Tooling:** Vite 6 + strict TypeScript (`tsc --noEmit && vite build`), Multi-Page App (6 entrypoints)
+  - **3D Visualization:** Three.js WebGL interactive 3D globe (`src/three/globeScene.ts`, code-split and lazy-loaded only on `index.html`)
+  - **Markup:** Semantic HTML5 (`index.html`, `platform.html`, `jurisdictions.html`, `services.html`, `requirements.html`, `contact.html`)
+  - **Styling:** Vanilla CSS3 (`src/styles/main.css`) with CSS custom properties, `@view-transition`, scroll-driven animations, 3D card tilt, and native `<details>`/`<summary>` accordions
+  - **Assets & SEO:** `public/favicon.svg`, `public/robots.txt`, `public/sitemap.xml`, OpenGraph & canonical meta tags
+  - **Hosting:** Vercel (`framework: "vite"`, `outputDirectory: "dist"`) serving `https://apraudit.in/` with GoDaddy DNS + GoDaddy Professional Email (`contact@apraudit.in`)
 
 ---
 
