@@ -1,5 +1,6 @@
 import * as THREE from 'three';
-import { GLOBE_HUBS, type GlobeHub } from '../data/aprData';
+import { GLOBE_HUBS } from '../data/aprData';
+import { CONTINENT_OUTLINES } from '../data/worldGeo';
 
 interface ArcSignal {
   curve: THREE.QuadraticBezierCurve3;
@@ -7,28 +8,20 @@ interface ArcSignal {
   offset: number;
 }
 
-interface HubNode {
-  hub: GlobeHub;
-  position: THREE.Vector3;
-}
-
 function latLonToVector3(latDeg: number, lonDeg: number, radius: number): THREE.Vector3 {
   const phi = THREE.MathUtils.degToRad(90 - latDeg);
   const theta = THREE.MathUtils.degToRad(lonDeg + 180);
-  const x = -(radius * Math.sin(phi) * Math.cos(theta));
-  const z = radius * Math.sin(phi) * Math.sin(theta);
-  const y = radius * Math.cos(phi);
-  return new THREE.Vector3(x, y, z);
+  return new THREE.Vector3(
+    -(radius * Math.sin(phi) * Math.cos(theta)),
+    radius * Math.cos(phi),
+    radius * Math.sin(phi) * Math.sin(theta)
+  );
 }
 
 export function initGlobeScene(prefersMotion: () => boolean): void {
-  const canvas = document.getElementById('apr-globe') as HTMLCanvasElement | null;
-  const stage = document.querySelector<HTMLElement>('.globe-stage');
+  const canvas = document.getElementById('apr-bg-globe') as HTMLCanvasElement | null;
   const toggleBtn = document.getElementById('globe-toggle') as HTMLButtonElement | null;
-  const focusLabel = document.getElementById('globe-focus');
-  const overlayLayer = document.getElementById('globe-labels');
-
-  if (!canvas || !stage) return;
+  if (!canvas) return;
 
   let renderer: THREE.WebGLRenderer;
   try {
@@ -39,9 +32,6 @@ export function initGlobeScene(prefersMotion: () => boolean): void {
       powerPreference: 'high-performance',
     });
   } catch {
-    if (focusLabel) {
-      focusLabel.textContent = 'India → 27+ Jurisdictions (WebGL unavailable)';
-    }
     return;
   }
 
@@ -49,62 +39,113 @@ export function initGlobeScene(prefersMotion: () => boolean): void {
 
   const scene = new THREE.Scene();
   const camera = new THREE.PerspectiveCamera(42, 1, 0.1, 100);
-  camera.position.set(0, 0.15, 3.25);
+  camera.position.set(0, 0.25, 4.1);
 
   const globeGroup = new THREE.Group();
-  globeGroup.rotation.y = -2.2;
+  globeGroup.rotation.y = -2.35;
   globeGroup.rotation.x = 0.28;
   scene.add(globeGroup);
 
-  const radius = 1.0;
+  const radius = 1.65;
 
-  // Inner translucent core sphere
-  const coreGeo = new THREE.SphereGeometry(radius * 0.985, 40, 32);
+  // Core sphere
+  const coreGeo = new THREE.SphereGeometry(radius * 0.992, 48, 36);
   const coreMat = new THREE.MeshBasicMaterial({
-    color: 0x0c243b,
+    color: 0x06192c,
     transparent: true,
-    opacity: 0.84,
+    opacity: 0.78,
   });
   globeGroup.add(new THREE.Mesh(coreGeo, coreMat));
 
-  // Primary wireframe geodesic mesh
-  const wireGeo = new THREE.IcosahedronGeometry(radius, 3);
-  const wireEdges = new THREE.EdgesGeometry(wireGeo);
-  const wireMat = new THREE.LineBasicMaterial({
-    color: 0x4b77a3,
+  // Inner latitude/longitude grid sphere
+  const gridGeo = new THREE.SphereGeometry(radius * 0.996, 28, 18);
+  const gridEdges = new THREE.EdgesGeometry(gridGeo);
+  const gridMat = new THREE.LineBasicMaterial({
+    color: 0x245582,
     transparent: true,
-    opacity: 0.34,
+    opacity: 0.22,
   });
-  globeGroup.add(new THREE.LineSegments(wireEdges, wireMat));
+  globeGroup.add(new THREE.LineSegments(gridEdges, gridMat));
 
-  // Equator and angled orbital rings
-  const ringGeo = new THREE.TorusGeometry(radius * 1.18, 0.004, 8, 120);
-  const ringMat = new THREE.MeshBasicMaterial({
-    color: 0xe0b565,
+  // Real continental coastlines + faceted triangulation lines + coastline vertex points
+  const coastPositions: number[] = [];
+  const facetPositions: number[] = [];
+  const nodePositions: number[] = [];
+
+  for (const ring of CONTINENT_OUTLINES) {
+    const pts = ring.map(([lat, lon]) => latLonToVector3(lat, lon, radius * 1.004));
+
+    for (let i = 0; i < pts.length - 1; i++) {
+      const a = pts[i];
+      const b = pts[i + 1];
+      coastPositions.push(a.x, a.y, a.z, b.x, b.y, b.z);
+      nodePositions.push(a.x, a.y, a.z);
+
+      // Connect nearby vertices within the same continent to create the faceted wireframe look
+      for (let j = i + 2; j < pts.length - 1; j++) {
+        const c = pts[j];
+        const dist = a.distanceTo(c);
+        if (dist > 0.18 && dist < 0.62 && (i + j) % 3 === 0) {
+          facetPositions.push(a.x, a.y, a.z, c.x, c.y, c.z);
+        }
+      }
+    }
+  }
+
+  const coastGeo = new THREE.BufferGeometry();
+  coastGeo.setAttribute('position', new THREE.Float32BufferAttribute(coastPositions, 3));
+  const coastMat = new THREE.LineBasicMaterial({
+    color: 0x5cc4ff,
     transparent: true,
-    opacity: 0.25,
+    opacity: 0.72,
   });
-  const orbitRing = new THREE.Mesh(ringGeo, ringMat);
-  orbitRing.rotation.x = Math.PI * 0.44;
-  orbitRing.rotation.y = 0.22;
-  globeGroup.add(orbitRing);
+  globeGroup.add(new THREE.LineSegments(coastGeo, coastMat));
 
-  const secondRingGeo = new THREE.TorusGeometry(radius * 1.28, 0.003, 8, 120);
-  const secondRingMat = new THREE.MeshBasicMaterial({
-    color: 0x5eead4,
+  const facetGeo = new THREE.BufferGeometry();
+  facetGeo.setAttribute('position', new THREE.Float32BufferAttribute(facetPositions, 3));
+  const facetMat = new THREE.LineBasicMaterial({
+    color: 0x4ca6e8,
     transparent: true,
-    opacity: 0.16,
+    opacity: 0.26,
   });
-  const secondRing = new THREE.Mesh(secondRingGeo, secondRingMat);
-  secondRing.rotation.x = Math.PI * 0.62;
-  secondRing.rotation.y = -0.36;
-  globeGroup.add(secondRing);
+  globeGroup.add(new THREE.LineSegments(facetGeo, facetMat));
 
-  // Subtle ambient starfield particles
-  const starCount = 160;
+  const nodesGeo = new THREE.BufferGeometry();
+  nodesGeo.setAttribute('position', new THREE.Float32BufferAttribute(nodePositions, 3));
+  const nodesMat = new THREE.PointsMaterial({
+    color: 0xaee2ff,
+    size: 0.024,
+    transparent: true,
+    opacity: 0.72,
+  });
+  globeGroup.add(new THREE.Points(nodesGeo, nodesMat));
+
+  // Outer geodesic constellation network dome (like reference image horizon mesh)
+  const outerGeo = new THREE.IcosahedronGeometry(radius * 1.15, 2);
+  const outerEdges = new THREE.EdgesGeometry(outerGeo);
+  const outerMat = new THREE.LineBasicMaterial({
+    color: 0x62b6f5,
+    transparent: true,
+    opacity: 0.18,
+  });
+  globeGroup.add(new THREE.LineSegments(outerEdges, outerMat));
+
+  // Outer horizon glow ring
+  const rimGeo = new THREE.RingGeometry(radius * 1.005, radius * 1.03, 96);
+  const rimMat = new THREE.MeshBasicMaterial({
+    color: 0x7dd3fc,
+    side: THREE.DoubleSide,
+    transparent: true,
+    opacity: 0.22,
+  });
+  const rimMesh = new THREE.Mesh(rimGeo, rimMat);
+  scene.add(rimMesh);
+
+  // Ambient starfield / data particles
+  const starCount = 200;
   const starPositions = new Float32Array(starCount * 3);
   for (let i = 0; i < starCount; i++) {
-    const r = 1.55 + ((i * 73) % 100) * 0.012;
+    const r = radius * 1.35 + ((i * 73) % 120) * 0.015;
     const theta = i * 2.39996;
     const phi = Math.acos(1 - (2 * (i + 0.5)) / starCount);
     starPositions[i * 3] = r * Math.sin(phi) * Math.cos(theta);
@@ -114,37 +155,33 @@ export function initGlobeScene(prefersMotion: () => boolean): void {
   const starsGeo = new THREE.BufferGeometry();
   starsGeo.setAttribute('position', new THREE.BufferAttribute(starPositions, 3));
   const starsMat = new THREE.PointsMaterial({
-    color: 0xc5d8ec,
-    size: 0.018,
+    color: 0xb6d6f5,
+    size: 0.022,
     transparent: true,
-    opacity: 0.55,
+    opacity: 0.42,
   });
   scene.add(new THREE.Points(starsGeo, starsMat));
 
-  // Hub markers & curved 3D arcs from India (Mumbai)
-  const hubNodes: HubNode[] = [];
+  // Gold 3D audit-network arcs from India (Mumbai) to global hubs
   const signals: ArcSignal[] = [];
+  const originHub = GLOBE_HUBS[0];
+  const originVec = latLonToVector3(originHub.lat, originHub.lon, radius * 1.01);
 
   const primaryMat = new THREE.MeshBasicMaterial({ color: 0xffffff });
   const hubMat = new THREE.MeshBasicMaterial({ color: 0xe0b565 });
-  const signalMat = new THREE.MeshBasicMaterial({ color: 0xffffff });
+  const signalMat = new THREE.MeshBasicMaterial({ color: 0xfde68a });
   const arcMat = new THREE.LineBasicMaterial({
     color: 0xe0b565,
     transparent: true,
-    opacity: 0.58,
+    opacity: 0.56,
   });
 
-  const originHub = GLOBE_HUBS[0];
-  const originVec = latLonToVector3(originHub.lat, originHub.lon, radius);
-
-  const markerGeoPrimary = new THREE.SphereGeometry(0.028, 12, 12);
-  const markerGeoHub = new THREE.SphereGeometry(0.019, 10, 10);
-  const signalGeo = new THREE.SphereGeometry(0.013, 8, 8);
+  const markerGeoPrimary = new THREE.SphereGeometry(0.036, 12, 12);
+  const markerGeoHub = new THREE.SphereGeometry(0.022, 10, 10);
+  const signalGeo = new THREE.SphereGeometry(0.016, 8, 8);
 
   for (const hub of GLOBE_HUBS) {
-    const pos = latLonToVector3(hub.lat, hub.lon, radius);
-    hubNodes.push({ hub, position: pos });
-
+    const pos = latLonToVector3(hub.lat, hub.lon, radius * 1.01);
     const marker = new THREE.Mesh(
       hub.primary ? markerGeoPrimary : markerGeoHub,
       hub.primary ? primaryMat : hubMat
@@ -155,11 +192,10 @@ export function initGlobeScene(prefersMotion: () => boolean): void {
     if (!hub.primary) {
       const mid = originVec.clone().add(pos).multiplyScalar(0.5);
       const chord = originVec.distanceTo(pos);
-      mid.normalize().multiplyScalar(radius + Math.min(0.42, chord * 0.28));
+      mid.normalize().multiplyScalar(radius + Math.min(0.55, chord * 0.25));
 
       const curve = new THREE.QuadraticBezierCurve3(originVec, mid, pos);
-      const arcPoints = curve.getPoints(36);
-      const arcGeo = new THREE.BufferGeometry().setFromPoints(arcPoints);
+      const arcGeo = new THREE.BufferGeometry().setFromPoints(curve.getPoints(36));
       globeGroup.add(new THREE.Line(arcGeo, arcMat));
 
       const signalMesh = new THREE.Mesh(signalGeo, signalMat);
@@ -172,112 +208,109 @@ export function initGlobeScene(prefersMotion: () => boolean): void {
     }
   }
 
-  // Create lightweight DOM pill labels projected from 3D world coords
-  const labelMap = new Map<string, HTMLSpanElement>();
-  if (overlayLayer) {
-    for (const node of hubNodes) {
-      const span = document.createElement('span');
-      span.className = node.hub.primary ? 'globe-pin is-primary' : 'globe-pin';
-      span.textContent = node.hub.name;
-      overlayLayer.appendChild(span);
-      labelMap.set(node.hub.name, span);
+  // Adaptive Dark / Light system theme palette
+  const colorSchemeMedia = window.matchMedia('(prefers-color-scheme: dark)');
+  const applyThemePalette = (isDark: boolean) => {
+    if (isDark) {
+      coreMat.color.setHex(0x06192c);
+      coreMat.opacity = 0.78;
+      gridMat.color.setHex(0x245582);
+      gridMat.opacity = 0.22;
+      coastMat.color.setHex(0x5cc4ff);
+      coastMat.opacity = 0.74;
+      facetMat.color.setHex(0x4ca6e8);
+      facetMat.opacity = 0.26;
+      nodesMat.color.setHex(0xaee2ff);
+      nodesMat.opacity = 0.72;
+      outerMat.color.setHex(0x62b6f5);
+      outerMat.opacity = 0.18;
+      rimMat.color.setHex(0x7dd3fc);
+      rimMat.opacity = 0.22;
+      starsMat.color.setHex(0xb6d6f5);
+      starsMat.opacity = 0.42;
+      arcMat.color.setHex(0xe0b565);
+      arcMat.opacity = 0.56;
+      hubMat.color.setHex(0xe0b565);
+      primaryMat.color.setHex(0xffffff);
+    } else {
+      coreMat.color.setHex(0xe6eef7);
+      coreMat.opacity = 0.65;
+      gridMat.color.setHex(0x9cb4ce);
+      gridMat.opacity = 0.28;
+      coastMat.color.setHex(0x164470);
+      coastMat.opacity = 0.52;
+      facetMat.color.setHex(0x2e6499);
+      facetMat.opacity = 0.18;
+      nodesMat.color.setHex(0x12385c);
+      nodesMat.opacity = 0.45;
+      outerMat.color.setHex(0x3a6a9c);
+      outerMat.opacity = 0.14;
+      rimMat.color.setHex(0x5b89b8);
+      rimMat.opacity = 0.16;
+      starsMat.color.setHex(0x6483a3);
+      starsMat.opacity = 0.3;
+      arcMat.color.setHex(0xb9812a);
+      arcMat.opacity = 0.62;
+      hubMat.color.setHex(0xb9812a);
+      primaryMat.color.setHex(0x0a1f33);
     }
-  }
-
-  let userPaused = !prefersMotion();
-  let offscreenPaused = false;
-  let dragging = false;
-  let lastX = 0;
-  let lastY = 0;
-  let velX = 0;
-  let velY = 0;
-  let rafId = 0;
-  let clockT = 0;
-
-  const resize = () => {
-    const rect = canvas.getBoundingClientRect();
-    if (!rect.width || !rect.height) return;
-    renderer.setSize(rect.width, rect.height, false);
-    camera.aspect = rect.width / rect.height;
-    camera.updateProjectionMatrix();
   };
 
-  const tempVec = new THREE.Vector3();
+  let userPaused = !prefersMotion();
+  let tabHidden = document.visibilityState === 'hidden';
+  let rafId = 0;
+  let clockT = 0;
+  let baseRotY = -2.35;
 
-  const updateOverlayAndRender = () => {
-    const rect = canvas.getBoundingClientRect();
-    if (!rect.width || !rect.height) return;
+  const positionGlobeForViewport = () => {
+    const w = window.innerWidth;
+    const h = window.innerHeight;
+    if (!w || !h) return;
 
-    globeGroup.updateMatrixWorld();
+    renderer.setSize(w, h, false);
+    camera.aspect = w / h;
+    camera.updateProjectionMatrix();
 
-    let frontName = 'India → 27+ Jurisdictions';
-    let bestZ = -Infinity;
-    const placed: Array<{ x: number; y: number }> = [];
-
-    for (const node of hubNodes) {
-      tempVec.copy(node.position).applyMatrix4(globeGroup.matrixWorld);
-      const worldZ = tempVec.z;
-      const visibleFront = worldZ > 0.18;
-
-      if (!node.hub.primary && worldZ > bestZ) {
-        bestZ = worldZ;
-        frontName = `India ↔ ${node.hub.name}`;
-      }
-
-      const pin = labelMap.get(node.hub.name);
-      if (!pin) continue;
-
-      tempVec.project(camera);
-      const px = (tempVec.x * 0.5 + 0.5) * rect.width;
-      const py = (-tempVec.y * 0.5 + 0.5) * rect.height;
-
-      const collides =
-        !node.hub.primary &&
-        placed.some((p) => Math.abs(px - p.x) < 68 && Math.abs(py - p.y) < 22);
-
-      if ((node.hub.primary && worldZ > -0.05) || (visibleFront && !collides)) {
-        pin.style.opacity = '1';
-        pin.style.transform = `translate(${px.toFixed(1)}px, ${py.toFixed(1)}px)`;
-        placed.push({ x: px, y: py });
-      } else {
-        pin.style.opacity = '0';
-      }
+    // Position the rotating globe cleanly behind content across every screen width
+    if (w >= 960) {
+      globeGroup.position.set(0.95, -0.32, 0);
+      globeGroup.scale.setScalar(1.08);
+    } else if (w >= 640) {
+      globeGroup.position.set(0.35, -0.45, -0.2);
+      globeGroup.scale.setScalar(0.96);
+    } else {
+      globeGroup.position.set(0, -0.55, -0.45);
+      globeGroup.scale.setScalar(0.84);
     }
+    rimMesh.position.copy(globeGroup.position);
+    rimMesh.scale.copy(globeGroup.scale);
+  };
 
-    if (focusLabel && !dragging) {
-      focusLabel.textContent = frontName;
-    }
-
+  const renderFrame = () => {
+    const scrollProgress = Math.min(1, window.scrollY / Math.max(1, document.body.scrollHeight - window.innerHeight));
+    globeGroup.rotation.x = 0.26 + scrollProgress * 0.25;
+    globeGroup.rotation.y = baseRotY + scrollProgress * 0.45;
     renderer.render(scene, camera);
   };
 
   const step = () => {
     rafId = 0;
-    if (userPaused || offscreenPaused) return;
+    if (userPaused || tabHidden) return;
 
-    if (!dragging) {
-      globeGroup.rotation.y += 0.0026 + velX;
-      globeGroup.rotation.x = THREE.MathUtils.clamp(
-        globeGroup.rotation.x + velY,
-        -0.75,
-        0.75
-      );
-      velX *= 0.92;
-      velY *= 0.92;
-      clockT = (clockT + 0.0045) % 1;
+    baseRotY += 0.0018;
+    clockT = (clockT + 0.0035) % 1;
 
-      for (const sig of signals) {
-        const t = (clockT + sig.offset) % 1;
-        sig.curve.getPoint(t, sig.mesh.position);
-      }
+    for (const sig of signals) {
+      const t = (clockT + sig.offset) % 1;
+      sig.curve.getPoint(t, sig.mesh.position);
     }
 
-    updateOverlayAndRender();
+    renderFrame();
     rafId = requestAnimationFrame(step);
   };
 
   const start = () => {
-    if (!rafId && !userPaused && !offscreenPaused) {
+    if (!rafId && !userPaused && !tabHidden) {
       rafId = requestAnimationFrame(step);
     }
   };
@@ -291,90 +324,57 @@ export function initGlobeScene(prefersMotion: () => boolean): void {
 
   const syncToggleLabel = () => {
     if (toggleBtn) {
-      toggleBtn.textContent = userPaused ? 'Play rotation' : 'Pause rotation';
+      toggleBtn.textContent = userPaused ? 'Play globe' : 'Pause globe';
     }
   };
 
-  // Position initial signal markers
   for (const sig of signals) {
     sig.curve.getPoint(sig.offset % 1, sig.mesh.position);
   }
 
-  resize();
+  applyThemePalette(colorSchemeMedia.matches);
+  positionGlobeForViewport();
   syncToggleLabel();
-  updateOverlayAndRender();
+  renderFrame();
   start();
 
-  const ro = new ResizeObserver(() => {
-    resize();
-    updateOverlayAndRender();
+  colorSchemeMedia.addEventListener('change', (e) => {
+    applyThemePalette(e.matches);
+    renderFrame();
   });
-  ro.observe(canvas);
+
+  window.addEventListener('resize', () => {
+    positionGlobeForViewport();
+    renderFrame();
+  });
+
+  window.addEventListener(
+    'scroll',
+    () => {
+      if (userPaused) renderFrame();
+    },
+    { passive: true }
+  );
+
+  document.addEventListener('visibilitychange', () => {
+    tabHidden = document.visibilityState === 'hidden';
+    if (tabHidden) stop();
+    else start();
+  });
 
   toggleBtn?.addEventListener('click', () => {
     userPaused = !userPaused;
     syncToggleLabel();
     if (userPaused) {
       stop();
-      updateOverlayAndRender();
+      renderFrame();
     } else {
       start();
     }
   });
 
-  canvas.addEventListener('pointerdown', (e) => {
-    dragging = true;
-    lastX = e.clientX;
-    lastY = e.clientY;
-    canvas.setPointerCapture(e.pointerId);
-  });
-
-  canvas.addEventListener('pointermove', (e) => {
-    if (!dragging) return;
-    const dx = e.clientX - lastX;
-    const dy = e.clientY - lastY;
-    lastX = e.clientX;
-    lastY = e.clientY;
-    velX = dx * 0.002;
-    velY = dy * 0.0015;
-    globeGroup.rotation.y += dx * 0.007;
-    globeGroup.rotation.x = THREE.MathUtils.clamp(
-      globeGroup.rotation.x + dy * 0.005,
-      -0.75,
-      0.75
-    );
-    updateOverlayAndRender();
-  });
-
-  const endDrag = () => {
-    dragging = false;
-  };
-  canvas.addEventListener('pointerup', endDrag);
-  canvas.addEventListener('pointercancel', endDrag);
-
-  // Pause rendering when off-screen
-  if ('contentVisibility' in document.documentElement.style) {
-    stage.addEventListener('contentvisibilityautostatechange', (e) => {
-      const cvEvent = e as Event & { skipped?: boolean };
-      offscreenPaused = Boolean(cvEvent.skipped);
-      if (offscreenPaused) stop();
-      else start();
-    });
-  } else {
-    const io = new IntersectionObserver(
-      (entries) => {
-        offscreenPaused = !entries[0]?.isIntersecting;
-        if (offscreenPaused) stop();
-        else start();
-      },
-      { rootMargin: '150px' }
-    );
-    io.observe(stage);
-  }
-
   window.addEventListener('pagehide', () => {
     stop();
-    ro.disconnect();
     renderer.dispose();
   });
 }

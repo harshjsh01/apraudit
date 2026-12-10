@@ -34,7 +34,8 @@ apraudit-website/
 ├── src/
 │   ├── main.ts                # Entrypoint (code-splits Three.js globeScene when #apr-globe exists)
 │   ├── data/
-│   │   └── aprData.ts         # Strongly typed globe hubs and APR deadline copy
+│   │   ├── aprData.ts         # Strongly typed globe hubs and APR deadline copy
+│   │   └── worldGeo.ts        # Continental coastline coordinates for 3D wireframe Earth
 │   ├── styles/
 │   │   └── main.css           # Shared design system, @view-transition, 3D tilt, responsive nav
 │   ├── three/

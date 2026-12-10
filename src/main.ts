@@ -13,8 +13,8 @@ const prefersMotion = (): boolean =>
 initInteractions(prefersMotion);
 initForms(prefersMotion);
 
-// Code-split Three.js WebGL bundle so it only loads on pages with #apr-globe
-if (document.getElementById('apr-globe')) {
+// Load Three.js full-background rotating 3D Earth when #apr-bg-globe exists
+if (document.getElementById('apr-bg-globe')) {
   import('./three/globeScene').then(({ initGlobeScene }) => {
     initGlobeScene(prefersMotion);
   });

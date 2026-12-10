@@ -3,6 +3,7 @@
   <head>
     <meta charset="utf-8" />
     <meta name="viewport" content="width=device-width, initial-scale=1" />
+    <meta name="color-scheme" content="light dark" />
     <title>Submit your requirement | APR Audit</title>
     <meta
       name="description"
@@ -21,6 +22,9 @@
     <script type="module" src="/src/main.ts"></script>
   </head>
   <body>
+    <div class="bg-globe-layer" aria-hidden="true">
+      <canvas id="apr-bg-globe"></canvas>
+    </div>
     <div class="scroll-progress" aria-hidden="true"></div>
 
     <header class="site-header">
@@ -340,9 +344,12 @@
             </p>
           </div>
         </div>
-        <p style="margin: 26px 0 0; border-top: 1px solid #1d3550; padding-top: 18px">
-          &copy; <span id="yr">2026</span> APR Audit. All rights reserved.
-        </p>
+        <div class="footer-bottom">
+          <p style="margin: 0">
+            &copy; <span id="yr">2026</span> APR Audit. All rights reserved.
+          </p>
+          <button id="globe-toggle" class="globe-toggle" type="button">Pause globe</button>
+        </div>
       </div>
     </footer>
   </body>
