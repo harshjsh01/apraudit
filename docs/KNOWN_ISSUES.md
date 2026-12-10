@@ -9,7 +9,7 @@ This document tracks unresolved placeholders, UX limitations, and technical debt
 ## 1. Pre-Launch Content Placeholders
 
 - [ ] **Missing Legal Entity & Registration Details in Footer**
-  - **Locations:** `index.html` (line 194) and `requirements.html` (line 74)
+  - **Locations:** `index.html` (line 394) and `requirements.html` (line 211)
   - **Current Text:** `[Legal entity name and registration details to be inserted here]`
   - **Action Required:** Obtain registered legal entity name / CIN / LLPIN / registration details from client and replace in both HTML files before production deployment.
 
@@ -23,7 +23,7 @@ This document tracks unresolved placeholders, UX limitations, and technical debt
   - **Planned Resolution (Phase 2):** Add a backend API / serverless form endpoint with direct SMTP/API delivery and an in-page success/confirmation state, keeping `mailto:` only as a fallback link.
 
 - [ ] **Native `alert()` Validation Popups**
-  - **Locations:** `index.html` (line 211) and `requirements.html` (lines 92–94)
+  - **Locations:** `index.html` (line 417) and `requirements.html` (lines 245, 250, 255)
   - **Details:** Form validation errors currently use blocking browser `alert(...)` dialogs instead of accessible inline field error messages / ARIA live regions.
 
 - [ ] **Mobile Header Hides Section Navigation Links**
@@ -43,5 +43,5 @@ This document tracks unresolved placeholders, UX limitations, and technical debt
   - **Details:** Inline scripts prevent enforcing a strict script-src CSP without `'unsafe-inline'` or hashes/nonces; a few layout tweaks also use inline `style="..."` attributes (e.g., `margin-top:34px`, `max-width:820px`).
 
 - [ ] **`requirements.html` `og:url` Points to Root Instead of `/requirements.html`**
-  - **Location:** `requirements.html` (line 12: `<meta property="og:url" content="https://apraudit.in/">`)
+  - **Location:** `requirements.html` (line 16: `<meta property="og:url" content="https://apraudit.in/">`)
   - **Details:** `<link rel="canonical">` correctly uses `https://apraudit.in/requirements.html`, while `og:url` points to `https://apraudit.in/`. Consider aligning `og:url` to `https://apraudit.in/requirements.html` on the next content pass.

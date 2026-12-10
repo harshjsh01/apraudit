@@ -53,7 +53,12 @@ When generating code, modifying content, or proposing changes:
 - **Typography:** `Georgia, "Times New Roman", serif` for headings (`h1`, `h2`, `h3`) and `.brand`/`.letter`; system sans-serif stack (`-apple-system, BlinkMacSystemFont, "Segoe UI", Roboto, Helvetica, Arial, sans-serif`) for body copy.
 - **Layout & Responsive Breakpoints:** `.wrap` (`max-width: 1080px`), `.req` (`max-width: 820px`), and breakpoints at `900px`, `760px`, and `620px`. At `<= 760px`, `nav a:not(.cta)` is hidden to preserve a clean single-CTA mobile header.
 
-### 3.2 Domain & Legal Guardrails
+### 3.2 Formatting & Line-Ending Standard
+- **Indentation & Whitespace:** Governed by `.editorconfig` and `.prettierrc` (**2 spaces**, **UTF-8**, **LF** line endings, trailing newline).
+- **Git Line Endings:** Governed by `.gitattributes` (`* text=auto eol=lf`).
+- **Multi-Line HTML/CSS:** Keep HTML lists (`.chips`, service cards, `<datalist>` options, checkbox grids), CSS rules, and inline `<script>` blocks multi-line and 2-space indented for clean Git diffs.
+
+### 3.3 Domain & Legal Guardrails
 - **Email Endpoint:** `contact@apraudit.in` (Mumbai, India).
 - **Legal Placeholder:** Both `index.html` and `requirements.html` footers contain `[Legal entity name and registration details to be inserted here]`. Do not invent entity/registration numbers; only replace this placeholder when explicitly provided by the user/client.
 - **Regulatory Reference:** Foreign Exchange Management (Overseas Investment) Regulations, 2022 and Reserve Bank of India (RBI) directions. Keep advisory wording cautious (`"Please confirm the position for your case"`, `"is general and is provided for information only"`).

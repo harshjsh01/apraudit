@@ -9,6 +9,9 @@
 
 ```text
 apraudit-website/
+├── .editorconfig              # Universal editor formatting (2-space indent, UTF-8, LF)
+├── .gitattributes             # Enforces LF line endings in Git across OSes
+├── .prettierrc                # Prettier config (2-space indent, 100-col width, LF)
 ├── AGENTS.md                  # AI agent guide, conventions, and workflows
 ├── LICENSE                    # Proprietary All-Rights-Reserved client license
 ├── README.md                  # Human-facing overview, local run steps, and doc index
@@ -44,6 +47,7 @@ apraudit-website/
 - `sitemap.xml` — Lists `https://apraudit.in/` and `https://apraudit.in/requirements.html`.
 
 ### Documentation & Governance Files
+- `.editorconfig`, `.gitattributes`, `.prettierrc` — Enforce 2-space indentation, UTF-8 encoding, and consistent LF line endings across editors and Git.
 - `AGENTS.md` — First-read instructions for AI coding agents and contributors.
 - `README.md` — Project overview, structure, local HTTP server instructions, and pre-launch checklist.
 - `LICENSE` — Proprietary license protecting client ownership.
