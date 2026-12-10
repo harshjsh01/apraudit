@@ -1,0 +1,61 @@
+# APR Audit Website
+
+Static business website for **APR Audit** (`apraudit.in`) — a platform connecting Indian corporates with international audit and advisory firms for the audited financial statements required for the Reserve Bank of India (RBI) Annual Performance Report (APR) under India's overseas investment framework.
+
+## Project Structure
+
+```text
+.
+├── index.html          # Main landing page (overview, platform workflow, jurisdictions, services, FAQ, enquiry form, legal)
+├── requirements.html   # Detailed requirement intake form for corporates and investors
+├── style.css           # Shared stylesheet (responsive layout, typography, navy/gold theme)
+├── favicon.svg         # SVG brand icon
+├── robots.txt          # Search engine crawler rules and sitemap reference
+├── sitemap.xml         # XML sitemap for apraudit.in
+├── LICENSE             # Proprietary / All Rights Reserved license
+└── README.md           # Project documentation
+```
+
+## Features & Pages
+
+- **Zero-dependency static site**: Pure HTML5, CSS3, and minimal vanilla JavaScript (`mailto:` form composition and dynamic copyright year). No build step or backend server required.
+- **Main Page (`index.html`)**:
+  - **Hero & Brand Meaning (`#about`)**: Explains **A**dvising, **P**rocessing accounts, **R**eporting, and **Audit** matching.
+  - **Platform Workflow (`#platform`)**: 4-step process and value propositions for both Indian corporates and international audit firms.
+  - **Jurisdictions (`#jurisdictions`)**: 27 featured overseas investment jurisdictions (plus custom jurisdictions).
+  - **Services (`#services`)**: APR audit & reporting, tax filing, valuation, local VAT filing, secretarial services, directorship services, and advisory.
+  - **FAQ (`#faq`)**: Native `<details>`/`<summary>` accordion covering APR rules, deadlines, audited accounts, and onboarding.
+  - **General Enquiries (`#contact`)**: Validated form that composes an email to `contact@apraudit.in` via the visitor's mail client.
+  - **Disclaimer & Privacy (`#legal`)**: General information disclaimer and enquiry-only privacy notice.
+- **Requirement Form (`requirements.html`)**:
+  - Structured multi-select intake for services needed, target jurisdictions, foreign entity details (name, financial year end, deadline, count, scope), Indian investor contact details, and consent confirmation before launching a pre-filled `mailto:contact@apraudit.in` draft.
+
+## Running Locally
+
+Because this is a static site, any local HTTP server can serve it from the repository root:
+
+### Using Python
+
+```bash
+python -m http.server 8080
+```
+
+Then open `http://localhost:8080/` in your browser.
+
+### Using Node.js
+
+```bash
+npx serve -l 8080 .
+```
+
+## Pre-Launch Checklist
+
+Before deploying to production (`https://apraudit.in/`):
+
+- Replace `[Legal entity name and registration details to be inserted here]` in the footer of `index.html` and `requirements.html` with the registered entity details.
+- Verify `contact@apraudit.in` mail routing is active (or integrate a form backend if server-side submissions are needed later).
+- Confirm `robots.txt` and `sitemap.xml` URLs match the final production domain.
+
+## License
+
+Proprietary — **All Rights Reserved**. See [LICENSE](LICENSE) for full terms.
