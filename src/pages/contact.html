@@ -133,13 +133,17 @@
                     name="name"
                     autocomplete="name"
                     required
+                    minlength="2"
+                    maxlength="100"
                     data-error="name-error"
                   />
-                  <span id="name-error" class="error-msg">Please enter your name.</span>
+                  <span id="name-error" class="error-msg">
+                    Please enter your name (letters only, 2–100 characters).
+                  </span>
                 </div>
                 <div class="field">
                   <label for="org">Organisation</label>
-                  <input id="org" name="org" autocomplete="organization" />
+                  <input id="org" name="org" autocomplete="organization" maxlength="150" />
                 </div>
               </div>
               <div class="row">
@@ -156,6 +160,7 @@
                   <input
                     id="country"
                     name="country"
+                    maxlength="80"
                     placeholder="e.g. UAE, UK, USA"
                     list="countries"
                   />
@@ -198,13 +203,26 @@
                   type="email"
                   autocomplete="email"
                   required
+                  maxlength="254"
                   data-error="email-error"
                 />
                 <span id="email-error" class="error-msg">Please enter a valid email address.</span>
               </div>
               <div class="field">
                 <label for="msg">How can we help?</label>
-                <textarea id="msg" name="msg"></textarea>
+                <textarea
+                  id="msg"
+                  name="msg"
+                  maxlength="2000"
+                  aria-describedby="msg-count"
+                  data-error="msg-error"
+                ></textarea>
+                <div class="field-meta">
+                  <span id="msg-error" class="error-msg">
+                    Please enter up to 2,000 characters.
+                  </span>
+                  <span id="msg-count" class="note char-count">0 / 2,000</span>
+                </div>
               </div>
               <div>
                 <button class="btn gold" type="submit">Send enquiry</button>

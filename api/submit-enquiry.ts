@@ -5,6 +5,7 @@ import {
   formatCategoryBrackets,
   formatTimestampIST,
   isValidEmail,
+  isValidPersonName,
   resolveEnquiryCategories,
   sanitizeMultiline,
   sanitizeSingleLine,
@@ -31,17 +32,17 @@ export async function POST(request: Request): Promise<Response> {
       return Response.json({ ok: true, referenceId: createReferenceId('enquiry') });
     }
 
-    const name = sanitizeSingleLine(payload.name, 140);
-    const org = sanitizeSingleLine(payload.org, 180);
+    const name = sanitizeSingleLine(payload.name, 100);
+    const org = sanitizeSingleLine(payload.org, 150);
     const role = sanitizeSingleLine(payload.role, 80) || 'General';
-    const country = sanitizeSingleLine(payload.country, 100);
+    const country = sanitizeSingleLine(payload.country, 80);
     const email = sanitizeSingleLine(payload.email, 254);
-    const msg = sanitizeMultiline(payload.msg, 5000);
+    const msg = sanitizeMultiline(payload.msg, 2000);
 
-    if (!name || !isValidEmail(email)) {
+    if (!isValidPersonName(name) || !isValidEmail(email)) {
       outcome = 'validation_error';
       return Response.json(
-        { ok: false, error: 'Please provide your name and a valid email address.' },
+        { ok: false, error: 'Please provide your name (2–100 characters) and a valid email address.' },
         { status: 400 }
       );
     }

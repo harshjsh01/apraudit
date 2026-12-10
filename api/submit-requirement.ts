@@ -2,10 +2,14 @@ import { metric } from '@vercel/functions';
 import {
   buildHtmlEmailLayout,
   createReferenceId,
+  formatCalendarDate,
   formatCategoryBrackets,
   formatTagGroup,
   formatTimestampIST,
+  isIsoDateInRange,
   isValidEmail,
+  isValidPersonName,
+  isValidPhone,
   resolveServiceCategories,
   sanitizeList,
   sanitizeMultiline,
@@ -36,18 +40,25 @@ export async function POST(request: Request): Promise<Response> {
     const services = sanitizeList(payload.services, 12);
     const jurisdictions = sanitizeList(payload.jurisdictions, 35);
     const entity = sanitizeSingleLine(payload.entity, 200);
-    const fye = sanitizeSingleLine(payload.fye, 100);
-    const due = sanitizeSingleLine(payload.due, 100);
-    const entityCount = sanitizeSingleLine(payload.entityCount, 40);
-    const detail = sanitizeMultiline(payload.detail, 5000);
-    const company = sanitizeSingleLine(payload.company, 180);
-    const contactName = sanitizeSingleLine(payload.contactName, 140);
-    const designation = sanitizeSingleLine(payload.designation, 120);
-    const phone = sanitizeSingleLine(payload.phone, 60);
+    const fye = sanitizeSingleLine(payload.fye, 20);
+    const due = sanitizeSingleLine(payload.due, 20);
+    const entityCount = sanitizeSingleLine(payload.entityCount, 12);
+    const detail = sanitizeMultiline(payload.detail, 2000);
+    const company = sanitizeSingleLine(payload.company, 150);
+    const contactName = sanitizeSingleLine(payload.contactName, 100);
+    const designation = sanitizeSingleLine(payload.designation, 100);
+    const phone = sanitizeSingleLine(payload.phone, 20);
     const email = sanitizeSingleLine(payload.email, 254);
     const consent = payload.consent === true;
 
-    if (!services.length || !jurisdictions.length || !company || !contactName || !isValidEmail(email) || !consent) {
+    if (
+      !services.length ||
+      !jurisdictions.length ||
+      company.length < 2 ||
+      !isValidPersonName(contactName) ||
+      !isValidEmail(email) ||
+      !consent
+    ) {
       outcome = 'validation_error';
       return Response.json(
         {
@@ -58,6 +69,52 @@ export async function POST(request: Request): Promise<Response> {
         { status: 400 }
       );
     }
+
+    if (fye && !isIsoDateInRange(fye, 2020, 2035)) {
+      outcome = 'validation_error';
+      return Response.json(
+        { ok: false, error: 'Please choose a valid financial year end date between 2020 and 2035.' },
+        { status: 400 }
+      );
+    }
+
+    if (due && (!isIsoDateInRange(due, 2025, 2035) || (fye && due < fye))) {
+      outcome = 'validation_error';
+      return Response.json(
+        { ok: false, error: 'Deadline must be between 2025 and 2035 and on or after the year end.' },
+        { status: 400 }
+      );
+    }
+
+    if (entityCount) {
+      const countNum = Number(entityCount);
+      if (!/^\d{1,3}$/.test(entityCount) || countNum < 1 || countNum > 500) {
+        outcome = 'validation_error';
+        return Response.json(
+          { ok: false, error: 'Number of foreign entities must be a whole number between 1 and 500.' },
+          { status: 400 }
+        );
+      }
+    }
+
+    if (detail && detail.length < 10) {
+      outcome = 'validation_error';
+      return Response.json(
+        { ok: false, error: 'Please enter at least 10 characters in requirement details or leave blank.' },
+        { status: 400 }
+      );
+    }
+
+    if (phone && !isValidPhone(phone)) {
+      outcome = 'validation_error';
+      return Response.json(
+        { ok: false, error: 'Please enter a valid phone or WhatsApp number (7–20 digits).' },
+        { status: 400 }
+      );
+    }
+
+    const fyeDisplay = fye ? formatCalendarDate(fye) : 'Not provided';
+    const dueDisplay = due ? formatCalendarDate(due) : 'Not provided';
 
     const referenceId = createReferenceId('requirement');
     const submittedAt = formatTimestampIST();
@@ -77,8 +134,8 @@ export async function POST(request: Request): Promise<Response> {
       `Services: ${services.join(', ')}\n` +
       `Jurisdictions: ${jurisdictions.join(', ')}\n` +
       `Foreign entity: ${entity || 'Not provided'}\n` +
-      `Financial year end: ${fye || 'Not provided'}\n` +
-      `Deadline: ${due || 'Not provided'}\n` +
+      `Financial year end: ${fyeDisplay}\n` +
+      `Deadline: ${dueDisplay}\n` +
       `Number of entities: ${entityCount || 'Not provided'}\n\n` +
       `Details:\n${detail || 'Not provided'}\n\n` +
       `CONTACT\n` +
@@ -99,8 +156,8 @@ export async function POST(request: Request): Promise<Response> {
         { label: 'Services Needed', value: services.join(', ') },
         { label: 'Jurisdictions', value: jurisdictions.join(', ') },
         { label: 'Foreign Entity Name(s)', value: entity },
-        { label: 'Financial Year End', value: fye },
-        { label: 'Target Deadline', value: due },
+        { label: 'Financial Year End', value: fye ? fyeDisplay : '' },
+        { label: 'Target Deadline', value: due ? dueDisplay : '' },
         { label: 'Number of Entities', value: entityCount },
         { label: 'Indian Company / Investor', value: company },
         { label: 'Contact Person', value: contactName },

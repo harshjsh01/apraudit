@@ -216,22 +216,118 @@
               <div class="row">
                 <div class="field">
                   <label for="entity">Foreign entity name(s)</label>
-                  <input id="entity" name="entity" />
+                  <input
+                    id="entity"
+                    name="entity"
+                    maxlength="200"
+                    placeholder="e.g. Acme UK Ltd"
+                    data-error="entity-error"
+                  />
+                  <span id="entity-error" class="error-msg">
+                    Please keep foreign entity name(s) within 200 characters.
+                  </span>
                 </div>
                 <div class="field">
                   <label for="fye">Financial year end of the foreign entity</label>
-                  <input id="fye" name="fye" placeholder="e.g. 31 March 2026" />
+                  <div class="date-input-wrap">
+                    <input
+                      id="fye"
+                      name="fye"
+                      type="date"
+                      min="2020-01-01"
+                      max="2035-12-31"
+                      data-error="fye-error"
+                    />
+                    <button
+                      type="button"
+                      class="date-picker-btn"
+                      data-date-target="fye"
+                      tabindex="-1"
+                      aria-hidden="true"
+                    >
+                      <svg width="18" height="18" viewBox="0 0 24 24" fill="none" aria-hidden="true">
+                        <rect
+                          x="3"
+                          y="4"
+                          width="18"
+                          height="18"
+                          rx="2"
+                          stroke="currentColor"
+                          stroke-width="2"
+                        />
+                        <path
+                          d="M16 2v4M8 2v4M3 10h18"
+                          stroke="currentColor"
+                          stroke-width="2"
+                          stroke-linecap="round"
+                        />
+                      </svg>
+                    </button>
+                  </div>
+                  <span id="fye-error" class="error-msg">
+                    Please select a valid date between 2020 and 2035.
+                  </span>
                 </div>
               </div>
 
               <div class="row">
                 <div class="field">
                   <label for="due">Deadline or target date</label>
-                  <input id="due" name="due" placeholder="e.g. 31 December 2026" />
+                  <div class="date-input-wrap">
+                    <input
+                      id="due"
+                      name="due"
+                      type="date"
+                      min="2025-01-01"
+                      max="2035-12-31"
+                      data-error="due-error"
+                    />
+                    <button
+                      type="button"
+                      class="date-picker-btn"
+                      data-date-target="due"
+                      tabindex="-1"
+                      aria-hidden="true"
+                    >
+                      <svg width="18" height="18" viewBox="0 0 24 24" fill="none" aria-hidden="true">
+                        <rect
+                          x="3"
+                          y="4"
+                          width="18"
+                          height="18"
+                          rx="2"
+                          stroke="currentColor"
+                          stroke-width="2"
+                        />
+                        <path
+                          d="M16 2v4M8 2v4M3 10h18"
+                          stroke="currentColor"
+                          stroke-width="2"
+                          stroke-linecap="round"
+                        />
+                      </svg>
+                    </button>
+                  </div>
+                  <span id="due-error" class="error-msg">
+                    Deadline must be between 2025 and 2035 and on or after the year end.
+                  </span>
                 </div>
                 <div class="field">
                   <label for="n">Number of foreign entities</label>
-                  <input id="n" name="n" inputmode="numeric" />
+                  <input
+                    id="n"
+                    name="n"
+                    type="number"
+                    min="1"
+                    max="500"
+                    step="1"
+                    inputmode="numeric"
+                    placeholder="1–500"
+                    data-error="n-error"
+                  />
+                  <span id="n-error" class="error-msg">
+                    Please enter a whole number between 1 and 500.
+                  </span>
                 </div>
               </div>
 
@@ -240,8 +336,17 @@
                 <textarea
                   id="detail"
                   name="detail"
+                  maxlength="2000"
                   placeholder="Nature of business, size, scope of work, any special requirements"
+                  aria-describedby="detail-count"
+                  data-error="detail-error"
                 ></textarea>
+                <div class="field-meta">
+                  <span id="detail-error" class="error-msg">
+                    Please enter at least 10 characters (up to 2,000) or leave blank.
+                  </span>
+                  <span id="detail-count" class="note char-count">0 / 2,000</span>
+                </div>
               </div>
 
               <h3 style="margin-top: 10px">Your details</h3>
@@ -254,10 +359,12 @@
                     name="company"
                     autocomplete="organization"
                     required
+                    minlength="2"
+                    maxlength="150"
                     data-error="company-error"
                   />
                   <span id="company-error" class="error-msg">
-                    Please enter the Indian company or investor name.
+                    Please enter the Indian company or investor name (2–150 characters).
                   </span>
                 </div>
                 <div class="field">
@@ -267,10 +374,12 @@
                     name="cname"
                     autocomplete="name"
                     required
+                    minlength="2"
+                    maxlength="100"
                     data-error="cname-error"
                   />
                   <span id="cname-error" class="error-msg">
-                    Please enter the contact person's name.
+                    Please enter the contact person's name (letters only, 2–100 characters).
                   </span>
                 </div>
               </div>
@@ -278,11 +387,33 @@
               <div class="row">
                 <div class="field">
                   <label for="desig">Designation</label>
-                  <input id="desig" name="desig" autocomplete="organization-title" />
+                  <input
+                    id="desig"
+                    name="desig"
+                    autocomplete="organization-title"
+                    minlength="2"
+                    maxlength="100"
+                    data-error="desig-error"
+                  />
+                  <span id="desig-error" class="error-msg">
+                    Designation must be 2–100 characters.
+                  </span>
                 </div>
                 <div class="field">
                   <label for="phone">Phone or WhatsApp</label>
-                  <input id="phone" name="phone" type="tel" autocomplete="tel" />
+                  <input
+                    id="phone"
+                    name="phone"
+                    type="tel"
+                    autocomplete="tel"
+                    minlength="7"
+                    maxlength="20"
+                    placeholder="e.g. +91 98200 12345"
+                    data-error="phone-error"
+                  />
+                  <span id="phone-error" class="error-msg">
+                    Please enter a valid phone number (7–20 digits, e.g. +91 98200 12345).
+                  </span>
                 </div>
               </div>
 
@@ -294,6 +425,7 @@
                   type="email"
                   autocomplete="email"
                   required
+                  maxlength="254"
                   data-error="req-email-error"
                 />
                 <span id="req-email-error" class="error-msg">

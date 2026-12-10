@@ -61,7 +61,8 @@ Create one rule per folder matching **Subject contains**:
 
 ---
 
-## 4. Security & Observability
-- **Validation & Sanitization:** Required fields and email syntax are re-validated server-side; control characters (`\r`, `\n`, `\0`) are stripped from subjects/headers; all user text is HTML-escaped before insertion into the email body.
+## 4. Security, Validation Boundaries & Observability
+- **Matching Client + Server Boundaries:** `src/ui/forms.ts`, `api/submit-requirement.ts`, and `api/submit-enquiry.ts` enforce matching limits: calendar `type="date"` inputs (`fye` 2020–2035, `due` 2025–2035 with `due >= fye`), `entityCount` integer `1–500`, phone `^\+?[0-9\s\-()]{7,20}$`, contact name `2–100` letters, company `2–150` chars, and detail/message `<= 2,000` chars (min `10` chars when non-empty in `#detail`).
+- **Sanitization:** Control breaks (`\r`, `\n`, `\0`) are stripped from subjects/headers and all user text is HTML-escaped inside email templates.
 - **Anti-Spam Honeypot:** Hidden offscreen `website` input (`tabindex="-1"`, `aria-hidden="true"`); bots filling it receive a silent `200 OK` without dispatching email.
 - **Vercel Custom Metrics (`@vercel/functions`):** Both routes emit `intake.submission` (tagged with `kind`, `outcome`) and `intake.delivery_duration_ms` (tagged with `kind`, `transport`).

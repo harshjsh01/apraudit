@@ -95,7 +95,57 @@ export function sanitizeList(value: unknown, maxItems = 40): string[] {
 }
 
 export function isValidEmail(email: string): boolean {
-  return email.length > 3 && email.length <= 254 && /^[^\s@]+@[^\s@]+\.[^\s@]+$/.test(email);
+  return email.length > 3 && email.length <= 254 && /^[^\s@]+@[^\s@]+\.[^\s@]{2,}$/.test(email);
+}
+
+export function isValidPhone(phone: string): boolean {
+  return (
+    /^\+?[0-9\s\-()]{7,20}$/.test(phone) &&
+    (phone.match(/\d/g)?.length ?? 0) >= 7
+  );
+}
+
+export function isValidPersonName(name: string): boolean {
+  return /^[\p{L}\p{M} .'-]{2,100}$/u.test(name);
+}
+
+export function isIsoDateInRange(iso: string, minYear: number, maxYear: number): boolean {
+  const match = /^(\d{4})-(\d{2})-(\d{2})$/.exec(iso);
+  if (!match) return false;
+  const year = Number(match[1]);
+  const month = Number(match[2]);
+  const day = Number(match[3]);
+  if (year < minYear || year > maxYear || month < 1 || month > 12 || day < 1 || day > 31) {
+    return false;
+  }
+  const dt = new Date(Date.UTC(year, month - 1, day));
+  return (
+    dt.getUTCFullYear() === year &&
+    dt.getUTCMonth() === month - 1 &&
+    dt.getUTCDate() === day
+  );
+}
+
+const MONTHS_SHORT = [
+  'Jan',
+  'Feb',
+  'Mar',
+  'Apr',
+  'May',
+  'Jun',
+  'Jul',
+  'Aug',
+  'Sep',
+  'Oct',
+  'Nov',
+  'Dec',
+] as const;
+
+export function formatCalendarDate(iso: string): string {
+  const match = /^(\d{4})-(\d{2})-(\d{2})$/.exec(iso);
+  if (!match) return iso;
+  const month = MONTHS_SHORT[Number(match[2]) - 1];
+  return month ? `${Number(match[3])} ${month} ${Number(match[1])}` : iso;
 }
 
 export function formatTagGroup(items: readonly string[], limit = 2): string {
