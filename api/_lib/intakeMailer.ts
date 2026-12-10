@@ -58,7 +58,9 @@ export function resolveEnquiryCategories(text: string): MailSegmentCategory[] {
   const matched = new Set<MailSegmentCategory>();
   if (/\baudit(?:ing)?\b/.test(lower)) matched.add('Auditing');
   if (/\b(?:account(?:ing|s)?|tax|vat|gst|bookkeeping)\b/.test(lower)) matched.add('Accounting');
-  if (/\b(?:secretarial|director(?:ship)?|roc|filing|compliance)\b/.test(lower)) matched.add('Secretarial');
+  if (/\b(?:secretarial|director(?:ship)?|roc|compliance|(?:annual|statutory|roc)\s+filing)\b/.test(lower)) {
+    matched.add('Secretarial');
+  }
   if (/\b(?:advisory|valuation|structur|fema|rbi|odi)\b/.test(lower)) matched.add('Advisory');
   if (!matched.size) return ['Others'];
   return SEGMENT_ORDER.filter((cat) => matched.has(cat));
