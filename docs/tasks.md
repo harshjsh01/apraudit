@@ -19,8 +19,9 @@
 - [x] **TASK-151:** Create AI-first documentation suite (`AGENTS.md` and `docs/` modeled after `Harshjsh02/Sabha-`).
 - [x] **TASK-152:** Add `.editorconfig`, `.gitattributes`, and `.prettierrc`, and format `index.html`, `requirements.html`, `style.css`, and `favicon.svg` to clean multi-line 2-space standards.
 - [x] **TASK-153:** Align `og:url` in `requirements.html` to `https://apraudit.in/requirements.html`, add `vercel.json` security headers, and document Vercel + GoDaddy DNS/Email setup in `docs/DEPLOYMENT.md`.
-- [ ] **TASK-154:** Replace footer legal entity placeholder in `index.html` and `requirements.html` with client-provided registration details.
-- [ ] **TASK-155:** Deploy static site on Vercel at `https://apraudit.in/` (GoDaddy DNS) and confirm `contact@apraudit.in` inbox delivery.
+- [x] **TASK-154:** Create Vercel project (`apraudit` on team `Y dix`), deploy `main` to `https://apraudit.vercel.app`, and attach `apraudit.in` + `www.apraudit.in`.
+- [ ] **TASK-155:** Replace footer legal entity placeholder in `index.html` and `requirements.html` with client-provided registration details.
+- [ ] **TASK-156:** Point GoDaddy DNS (`@` `A` → `216.198.79.1`, `www` `CNAME` → `b536d7f4a38a495e.vercel-dns-017.com`) and verify `https://apraudit.in/` SSL + `contact@apraudit.in` inbox delivery.
 
 ---
 

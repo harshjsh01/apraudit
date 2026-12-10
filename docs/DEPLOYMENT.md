@@ -15,22 +15,25 @@ APR Audit is a pure static HTML/CSS/SVG project deployed from `harshjsh01/apraud
   - `X-Frame-Options: DENY`
   - `Referrer-Policy: strict-origin-when-cross-origin`
 
-### Vercel Dashboard Setup
-1. Log in to **Vercel** with the `harshjsh01` GitHub account.
-2. Click **Add New → Project** and import the private repo `harshjsh01/apraudit`.
-3. Leave **Framework Preset** as **Other**, **Build Command** empty, and **Output Directory** as `.` (repo root).
-4. Deploy.
-5. In **Project → Settings → Domains**, add `apraudit.in` and `www.apraudit.in` (recommended: redirect `www.apraudit.in` → `apraudit.in` so canonical URLs match `https://apraudit.in/`).
+### Vercel Project Details (Provisioned)
+- **Team:** `Y dix` (`team_pzufrvx6D5E3so0bCx3UwwBo`)
+- **Project Name / ID:** `apraudit` (`prj_4XyFlr2x1EEI24fCdxRUoAYHcnzW`)
+- **Git Integration:** `harshjsh01/apraudit` (`main` branch auto-deploys to production)
+- **Live Vercel URL:** `https://apraudit.vercel.app`
+- **Attached Custom Domains:** `apraudit.in` (primary) and `www.apraudit.in` (`308` redirect → `apraudit.in`)
 
 ---
 
 ## 2. Connecting the GoDaddy Domain Without Breaking Email
 
-> **IMPORTANT:** Keep your **GoDaddy Nameservers** as-is. Do **NOT** switch nameservers to Vercel if your email (`contact@apraudit.in`) is managed in GoDaddy, unless you manually re-create every `MX`, `TXT` (SPF/DKIM/DMARC), and `CNAME` (autodiscover) record in Vercel DNS.
+> **IMPORTANT:** Keep your **GoDaddy Nameservers** active once switched from registry defaults. Do **NOT** switch nameservers to Vercel if your email (`contact@apraudit.in`) is managed in GoDaddy, unless you manually re-create every `MX`, `TXT` (SPF/DKIM/DMARC), and `CNAME` (autodiscover) record in Vercel DNS.
 
-Instead, in **GoDaddy → DNS Management** for `apraudit.in`, update **only the web records** that Vercel gives you:
-1. **Apex (`@`) `A` Record:** Point `@` to the exact IPv4 address shown in Vercel's Domains panel (commonly `76.76.21.21`, verify the exact value Vercel displays). Remove any conflicting GoDaddy parking `A` record for `@`.
-2. **`www` `CNAME` Record:** Point `www` to the exact CNAME target Vercel displays (commonly `cname.vercel-dns.com`, verify in Vercel).
+### Current DNS Note
+When checked via Vercel (`get_domain_config`), `apraudit.in` showed nameservers `ns1.registry.in`–`ns4.registry.in` with no `A` or `CNAME` records yet. Ensure GoDaddy's nameservers are active for `apraudit.in` in your GoDaddy domain settings so GoDaddy DNS records take effect.
+
+In **GoDaddy → DNS Management** for `apraudit.in`, add/update **only the web records** assigned by Vercel for this project:
+1. **Apex (`@`) `A` Record:** Point `@` to `216.198.79.1` (Vercel Rank 1 project IPv4; Rank 2 fallback is `76.76.21.21`). Remove any conflicting GoDaddy parking `A` record for `@`.
+2. **`www` `CNAME` Record:** Point `www` to `b536d7f4a38a495e.vercel-dns-017.com` (Vercel Rank 1 project CNAME; fallback `cname.vercel-dns.com`).
 3. **Leave all email DNS records untouched:** Do not delete existing `MX`, `TXT` (`v=spf1 ...`), `CNAME` (`autodiscover`, `selector1._domainkey`, etc.) records used by GoDaddy Email or Zoho Mail.
 
 ---
