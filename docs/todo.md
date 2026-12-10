@@ -4,15 +4,17 @@
 
 ---
 
-## Immediate Pre-Launch Items (Before Going Live on `apraudit.in`)
-- [ ] Obtain legal entity name and registration details from the client and replace `[Legal entity name and registration details to be inserted here]` in both `index.html` and `requirements.html`.
-- [ ] Confirm `contact@apraudit.in` email account is active in GoDaddy (or Zoho) and tested end-to-end.
-- [x] Update `og:url` in `requirements.html` to `https://apraudit.in/requirements.html`.
-- [x] Import `harshjsh01/apraudit` into Vercel and attach `apraudit.in` & `www.apraudit.in` (`https://apraudit.vercel.app` is live).
-- [ ] Ensure GoDaddy nameservers are active on `apraudit.in` (currently reporting `ns1.registry.in`–`ns4.registry.in`) and update only `@` `A` → `216.198.79.1` and `www` `CNAME` → `b536d7f4a38a495e.vercel-dns-017.com` (preserving `MX`/`SPF`/`DKIM` email records). See [`docs/DEPLOYMENT.md`](DEPLOYMENT.md).
+## Remaining Pre-Launch Content Items
+- [ ] Obtain legal entity name and registration details from the client and replace `[Legal entity name and registration details to be inserted here]` across all 6 HTML files (`index.html`, `platform.html`, `jurisdictions.html`, `services.html`, `requirements.html`, `contact.html`).
+- [ ] Confirm `2 Working Days` target response SLA copy and whether street address/phone details should remain omitted.
 
-## Next Engineering Improvements (Phase 2)
-- [ ] Decide on backend form delivery approach (e.g., serverless API route + SMTP/Resend/Zoho or managed form endpoint) so visitors without a desktop mail client can submit seamlessly.
-- [ ] Replace `alert()` validation messages with accessible inline error summaries.
-- [ ] Extract inline scripts into `app.js` (or `main.js`) to support strict CSP headers.
-- [ ] Add a responsive mobile navigation menu if visitors need section links on screens `<= 760px`.
+## Completed Infrastructure & UI Milestones
+- [x] Provisioned Vercel Vite deployment (`https://apraudit.in/` + `www.apraudit.in`) with valid SSL and custom domains verified.
+- [x] Configured GoDaddy DNS (`@` `A`, `www` `CNAME`, `MX`, `SPF`) with `contact@apraudit.in` active on GoDaddy Professional Email.
+- [x] Built 6-page Vite + TypeScript + Three.js MPA (`index.html`, `platform.html`, `jurisdictions.html`, `services.html`, `requirements.html`, `contact.html`) with responsive popover nav and inline accessible validation (`src/ui/forms.ts`).
+- [x] Implemented full-viewport auto-rotating 20,312-dot 3D Earth (`#apr-bg-globe`), Light/Dark theme + Sun/Moon toggle, and 27 bundled SVG country flags (`flag-icons`).
+
+## Next Engineering Upgrades (Phase 2 — Automated Intake)
+- [ ] Add Vercel serverless email delivery (`/api/submit-requirement`, `/api/submit-enquiry`) so form submissions go directly to `contact@apraudit.in` without needing the visitor's mail client.
+- [ ] Generate Reference IDs (`APR-YYYY-XXXX`), clean HTML triage tables, and `[APR-REQ]` / `[APR-ENQ]` + region/service subject labels.
+- [ ] Set up automatic GoDaddy Webmail filter rules on `contact@apraudit.in` so incoming requirements and enquiries auto-sort into team folders.

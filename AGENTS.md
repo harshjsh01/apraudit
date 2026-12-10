@@ -11,8 +11,8 @@ You are **Lead Web & Product Architect** collaborating on **APR Audit** (`apraud
 
 Your primary mission is to ensure:
 1. **Regulatory & Positioning Accuracy:** Never misrepresent APR Audit as a Chartered Accountancy (CA) or statutory audit firm. APR Audit is a **platform and processing intermediary**; audit opinions and reports are issued exclusively by independent participating international audit and advisory firms.
-2. **Confidentiality-First Intake:** Never invite or prompt users to upload or paste confidential financial statements into unencrypted `mailto:` drafts or public contact forms. Preserve the explicit warnings on both `index.html` and `requirements.html`.
-3. **Zero-Bloat Simplicity & Reliability:** Maintain the current zero-dependency static HTML5/CSS3 architecture cleanly (no unnecessary frameworks, trackers, or broken links) while keeping the codebase ready for Phase 2 backend intake and portal workflows.
+2. **Confidentiality-First Intake:** Never invite or prompt users to upload or paste confidential financial statements into unencrypted `mailto:` drafts or public contact forms. Preserve the explicit warnings on both `requirements.html` and `contact.html`.
+3. **Clean Build & Reliability:** Maintain the 6-page Vite + TypeScript + Three.js (`dist/`) MPA cleanly (`tsc --noEmit && vite build`) while keeping forms ready for Phase 2 Vercel serverless email delivery (`/api/submit`).
 
 ---
 
@@ -22,12 +22,12 @@ When generating code, modifying content, or proposing changes:
 
 - **Vite + TypeScript + Three.js MPA Architecture:**
   - Keep `index.html`, `platform.html`, `jurisdictions.html`, `services.html`, `requirements.html`, and `contact.html` registered in `vite.config.ts` (`build.rollupOptions.input`) and listed in `public/sitemap.xml`.
-  - Keep shared CSS centralized in `src/styles/main.css` using the `:root` custom properties (`--navy`, `--navy2`, `--navy3`, `--ink`, `--muted`, `--line`, `--bg`, `--soft`, `--gold`, `--gold-bright`, `--goldsoft`).
-  - Keep all interactive logic cleanly typed in `src/` (`src/main.ts`, `src/data/aprData.ts`, `src/ui/interactions.ts`, `src/ui/forms.ts`, and code-split `src/three/globeScene.ts`). Always verify `npm run build` (`tsc --noEmit && vite build`) passes with zero errors before pushing.
+  - Keep shared CSS centralized in `src/styles/main.css` using the dual Light/Dark custom properties (`--ink-light`/`--ink-dark`, `--muted-light`/`--muted-dark`, `--surface-light`/`--surface-dark`, `--hero-halo-light`/`--hero-halo-dark`, `--gold`, `--gold-bright`, etc.), resolved via `meta[name="color-scheme"]`, `light-dark()`, and `@media (prefers-color-scheme: dark)`.
+  - Keep all interactive logic cleanly typed in `src/` (`src/main.ts`, `src/data/aprData.ts`, `src/data/countryFlags.ts`, `src/data/earthDots.ts`, `src/ui/interactions.ts`, `src/ui/forms.ts`, and code-split `src/three/globeScene.ts`). Always verify `npm run build` (`tsc --noEmit && vite build`) passes with zero errors before pushing.
 - **Cross-File Consistency:**
-  - Header navigation, footer structure, and the list of 27 jurisdictions are shared across the 6 HTML pages (`index.html`, `platform.html`, `jurisdictions.html`, `services.html`, `requirements.html`, `contact.html`). Any edit to navigation, footer legal details, contact email (`contact@apraudit.in`), or supported jurisdictions **MUST** be applied consistently across all pages.
+  - Header navigation, `#theme-toggle` Sun/Moon control, footer structure, and the list of 27 jurisdictions are shared across the 6 HTML pages (`index.html`, `platform.html`, `jurisdictions.html`, `services.html`, `requirements.html`, `contact.html`). Any edit to navigation, footer legal details, contact email (`contact@apraudit.in`), or supported jurisdictions **MUST** be applied consistently across all pages and [`src/data/countryFlags.ts`](src/data/countryFlags.ts).
 - **Form & Validation Discipline:**
-  - Both `#enquiry` (`index.html`) and `#req` (`requirements.html`) use `novalidate` with accessible inline validation (`aria-invalid`, `aria-describedby`, polite live announcements, and `:user-invalid` styling — never `alert()`). On valid submission they compose a `mailto:contact@apraudit.in` URI via `encodeURIComponent` and display an inline **Copy email draft** fallback panel. Do not silently break validation or drop consent enforcement.
+  - Both `#enquiry` (`contact.html`) and `#req` (`requirements.html`) use `novalidate` with accessible inline validation (`aria-invalid`, `aria-describedby`, polite live announcements, and `:user-invalid` styling — never `alert()`). On valid submission they compose a `mailto:contact@apraudit.in` URI via `encodeURIComponent` and display an inline **Copy email draft** fallback panel. Do not silently break validation or drop consent enforcement.
 - **Maintain Documentation Integrity:**
   - Whenever you add a feature, change copy/legal text, modify form fields, or resolve an item, you **MUST** update the corresponding files in `docs/` (`context.md`, `tree_structure.md`, `KNOWN_ISSUES.md`, `tasks.md`, `todo.md`).
 - **Proprietary Code Discipline:**
@@ -37,24 +37,10 @@ When generating code, modifying content, or proposing changes:
 
 ## 3. High-Priority Code & Design Conventions
 
-### 3.1 Design Tokens (`style.css`)
-```css
-:root {
-  --navy: #0a1f33;
-  --navy2: #12314f;
-  --navy3: #1b4368;
-  --ink: #16202c;
-  --muted: #526071;
-  --line: #dce3ec;
-  --bg: #ffffff;
-  --soft: #f5f7fa;
-  --gold: #b9812a;
-  --gold-bright: #e0b565;
-  --goldsoft: #f7eedc;
-}
-```
+### 3.1 Design System (`src/styles/main.css`)
+- **Theme Support:** Automatic Light/Dark adaptation via `<meta name="color-scheme" content="light dark" />`, header Sun/Moon `#theme-toggle` persistence in `localStorage`, and radial `--hero-halo` contrast scrims behind hero copy so Light-mode typography remains crisp over `#apr-bg-globe`.
 - **Typography:** `Georgia, "Times New Roman", serif` for headings (`h1`, `h2`, `h3`, `h4`) and `.brand`/`.letter`; system sans-serif stack (`-apple-system, BlinkMacSystemFont, "Segoe UI", Roboto, Helvetica, Arial, sans-serif`) for body copy.
-- **Layout & Navigation:** `.wrap` (`max-width: 1140px`), single-tree responsive `.site-header` (inline links when they fit, native `popover="auto"` menu button when narrow), scroll-driven reveals, and 3D `<canvas id="apr-globe">` hero network with Pause/Play + offscreen pause.
+- **Layout & Navigation:** `.wrap` (`max-width: 1140px`), single-tree responsive `.site-header` (inline links when they fit via `ResizeObserver`, native `popover="auto"` menu button when narrow), scroll-driven reveals, and fixed full-viewport Three.js Earth canvas `#apr-bg-globe` with Pause/Play toggle (`#globe-toggle`).
 
 ### 3.2 Formatting & Line-Ending Standard
 - **Indentation & Whitespace:** Governed by `.editorconfig` and `.prettierrc` (**2 spaces**, **UTF-8**, **LF** line endings, trailing newline).
@@ -63,7 +49,7 @@ When generating code, modifying content, or proposing changes:
 
 ### 3.3 Domain & Legal Guardrails
 - **Email Endpoint:** `contact@apraudit.in` (Mumbai, India).
-- **Legal Placeholder:** Both `index.html` and `requirements.html` footers contain `[Legal entity name and registration details to be inserted here]`. Do not invent entity/registration numbers; only replace this placeholder when explicitly provided by the user/client.
+- **Legal Placeholder:** All 6 HTML pages (`index.html`, `platform.html`, `jurisdictions.html`, `services.html`, `requirements.html`, `contact.html`) contain `[Legal entity name and registration details to be inserted here]` in their `<footer>`. Do not invent entity/registration numbers; only replace this placeholder when explicitly provided by the user/client.
 - **Regulatory Reference:** Foreign Exchange Management (Overseas Investment) Regulations, 2022 and Reserve Bank of India (RBI) directions. Keep advisory wording cautious (`"Please confirm the position for your case"`, `"is general and is provided for information only"`).
 
 ---
@@ -71,23 +57,24 @@ When generating code, modifying content, or proposing changes:
 ## 4. Key Workflows & Prompt Instructions
 
 ### Workflow 1: Adding or Updating a Jurisdiction
-1. Add the `<span class="chip">Country</span>` inside `.chips` in `index.html#jurisdictions`.
-2. Add `<option value="Country">` inside `<datalist id="countries">` in `index.html#contact`.
-3. Add `<label><input type="checkbox" name="jur" value="Country"> Country</label>` inside the Jurisdictions `<fieldset>` in `requirements.html` (maintain alphabetical order before `Other`).
-4. Update counts in `docs/product.md`, `docs/PRD.md`, and `docs/SYSTEM_ARCHITECTURE.md`.
+1. Add the `<a class="chip" data-region="..." href="requirements.html?country=...">Country</a>` inside `.chips` in `jurisdictions.html`.
+2. Add `<option value="Country">` inside `<datalist id="countries">` in `contact.html`.
+3. Add `<label><input type="checkbox" name="jur" value="Country" /> Country</label>` inside `#jur-checks` in `requirements.html` (maintain alphabetical order before `Other`).
+4. Add the matching `flag-icons/flags/4x3/<code>.svg` import and `COUNTRY_FLAGS` entry in `src/data/countryFlags.ts`.
+5. Update counts in `docs/product.md`, `docs/PRD.md`, and `docs/SYSTEM_ARCHITECTURE.md`.
 
 ### Workflow 2: Adding or Updating a Service Line
-1. Update the `.grid.g3` service cards in `index.html#services`.
+1. Update the `.grid.g3` service cards and checkboxes in `services.html`.
 2. Update the matching `<input type="checkbox" name="svc" value="...">` options in `requirements.html`.
 3. Sync `docs/product.md` and `docs/PRD.md`.
 
 ### Workflow 3: Updating Legal, Privacy, or Entity Details
-1. Update `#legal` (Disclaimer & Privacy) in `index.html` and/or footer details in **both** `index.html` and `requirements.html`.
+1. Update `#legal` (Disclaimer & Privacy) in `contact.html` and/or footer details across all 6 HTML pages (`index.html`, `platform.html`, `jurisdictions.html`, `services.html`, `requirements.html`, `contact.html`).
 2. Verify `docs/SECURITY.md` and mark resolved placeholders in `docs/KNOWN_ISSUES.md` and `docs/todo.md`.
 
 ### Workflow 4: Migrating Forms from `mailto:` to a Backend (Planned Phase 2)
-1. Preserve client-side validation and consent enforcement in `index.html` and `requirements.html`.
-2. Add explicit loading/success/error UI states so users without a desktop mail client receive immediate confirmation.
+1. Preserve client-side validation and consent enforcement in `contact.html`, `requirements.html`, and `src/ui/forms.ts`.
+2. Add explicit loading/success/error UI states, structured `[APR-REQ]` / `[APR-ENQ]` subject tags, Reference IDs, and direct Vercel Function email delivery to `contact@apraudit.in`.
 3. Document endpoints and data storage in new `docs/API_SPEC.md` and `docs/DATABASE.md` files and update `docs/SYSTEM_ARCHITECTURE.md` and `docs/SECURITY.md`.
 
 ---

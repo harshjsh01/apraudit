@@ -2,18 +2,25 @@
 
 Multi-page **Vite + TypeScript + Three.js** business website for **APR Audit** (`apraudit.in`) — a platform connecting Indian corporates with international audit and advisory firms for the audited financial statements required for the Reserve Bank of India (RBI) Annual Performance Report (APR) under India's overseas investment framework.
 
+## Key Features
+
+- **6 Dedicated Pages:** Overview (`index.html`), Platform & FAQ (`platform.html`), Jurisdictions Explorer (`jurisdictions.html`), Services & Bundle Builder (`services.html`), Requirement Intake (`requirements.html`), and Contact & Legal (`contact.html`).
+- **Full-Viewport 3D Earth Background:** Interactive Three.js WebGL dot-matrix Earth (`20,312` Natural Earth 110m points across land & coastlines), auto-rotating by default with drag/scroll parallax and a footer Pause/Play toggle (`#globe-toggle`).
+- **System Light/Dark Mode + Sun/Moon Toggle:** Automatically follows system `prefers-color-scheme`, supports manual header override via `#theme-toggle`, and synchronizes both CSS semantic tokens and the live Three.js globe palette.
+- **27+ Featured Jurisdictions with Bundled Vector Flags:** Official 4:3 SVG flags bundled locally via `flag-icons` on both country filter pills (`jurisdictions.html`) and requirement checkboxes (`requirements.html`).
+
 ## Project Structure
 
 ```text
 .
 ├── AGENTS.md                   # Master AI agent guide, conventions, and workflows
-├── index.html                  # Overview & interactive Three.js 3D globe hero
+├── index.html                  # Overview, A-P-R-Audit model, FYE deadline helper & hub cards
 ├── platform.html               # 4-step workflow, corporate/audit-firm tabs, and FAQ accordion
-├── jurisdictions.html          # Regional filter & search explorer for 27+ jurisdictions
+├── jurisdictions.html          # Regional filter, search & vector flags for 27+ jurisdictions
 ├── services.html               # 7 overseas entity service lines with multi-service bundle builder
-├── requirements.html           # Structured intake form with live summary sidebar
+├── requirements.html           # Structured intake form, country flags & sticky live summary
 ├── contact.html                # General enquiries form, Mumbai office details, and Legal/Privacy
-├── package.json                # Vite, TypeScript, Three.js, and @oddbird/popover-polyfill
+├── package.json                # Vite, TypeScript, Three.js, @oddbird/popover-polyfill, flag-icons
 ├── tsconfig.json               # Strict TypeScript configuration
 ├── vite.config.ts              # Multi-page Rollup build inputs
 ├── vercel.json                 # Vercel static route and security headers config
@@ -22,13 +29,19 @@ Multi-page **Vite + TypeScript + Three.js** business website for **APR Audit** (
 │   ├── robots.txt              # Search engine crawler rules
 │   └── sitemap.xml             # XML sitemap for all 6 pages on apraudit.in
 ├── src/
-│   ├── main.ts                 # Shared entrypoint (lazy-loads Three.js only when #apr-globe exists)
-│   ├── data/aprData.ts         # Typed domain constants (globe hubs & APR deadline guidance)
-│   ├── styles/main.css         # Shared design system, @view-transition, scroll reveals, 3D card tilt
-│   ├── three/globeScene.ts     # Three.js WebGL 3D globe, arcs, signals, pins & offscreen pause
+│   ├── main.ts                 # Shared entrypoint (lazy-loads Three.js globe when #apr-bg-globe exists)
+│   ├── vite-env.d.ts           # Vite client asset type declarations (.svg imports)
+│   ├── data/
+│   │   ├── aprData.ts          # Typed domain constants (globe hubs & APR deadline guidance)
+│   │   ├── countryFlags.ts     # 27 bundled 4:3 SVG flag assets and createCountryFlag() helper
+│   │   └── earthDots.ts        # Natural Earth 110m dot-matrix dataset (15,896 land + 4,416 coast)
+│   ├── styles/
+│   │   └── main.css            # Shared Light/Dark design system, halos, @view-transition & nav
+│   ├── three/
+│   │   └── globeScene.ts       # Three.js 3D Earth, arcs, signals, pins, theme sync & pause controls
 │   └── ui/
-│       ├── forms.ts            # Accessible inline validation, query prefill, mailto + Copy Draft
-│       └── interactions.ts     # Popover navbar, 3D tilt, tabs, filters, bundle builder & FAQ toggle
+│       ├── forms.ts            # Inline validation, query prefill, country flags, mailto + Copy Draft
+│       └── interactions.ts     # Theme toggle, popover navbar, 3D tilt, tabs, filters & FAQ toggle
 ├── LICENSE                     # Proprietary / All Rights Reserved license
 ├── README.md                   # Project documentation
 └── docs/                       # Modular product, architecture, security, deployment & task docs

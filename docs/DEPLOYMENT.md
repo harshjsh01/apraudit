@@ -1,50 +1,50 @@
 # APR Audit — Vercel Deployment, GoDaddy DNS & Email Setup
 **File:** `docs/DEPLOYMENT.md`  
-**Status:** Active | **Repository:** [harshjsh01/apraudit](https://github.com/harshjsh01/apraudit)
+**Status:** Active (Live Production) | **Repository:** [harshjsh01/apraudit](https://github.com/harshjsh01/apraudit)
 
 ---
 
-## 1. Hosting on Vercel (Static Site)
+## 1. Hosting on Vercel (Vite Production Build)
 
-APR Audit is a pure static HTML/CSS/SVG project deployed from `harshjsh01/apraudit` (`main` branch).
+APR Audit is built as a **Vite 6 + TypeScript + Three.js Multi-Page App** deployed automatically from `harshjsh01/apraudit` (`main` branch).
 
-### Configuration (`vercel.json`)
-- `cleanUrls: false` and `trailingSlash: false` preserve exact `.html` paths (`requirements.html`) matching `sitemap.xml` and `<link rel="canonical">`.
+### Build & Routing Configuration (`vercel.json` & Vercel Project Settings)
+- **Framework Preset:** `vite` (`buildCommand: "npm run build"`, `outputDirectory: "dist"`)
+- `cleanUrls: false` and `trailingSlash: false` preserve exact `.html` paths matching `public/sitemap.xml` and `<link rel="canonical">`.
 - Security headers applied to all routes:
   - `X-Content-Type-Options: nosniff`
   - `X-Frame-Options: DENY`
   - `Referrer-Policy: strict-origin-when-cross-origin`
 
-### Vercel Project Details (Provisioned)
+### Vercel Project Details (Live)
 - **Team:** `Y dix` (`team_pzufrvx6D5E3so0bCx3UwwBo`)
 - **Project Name / ID:** `apraudit` (`prj_4XyFlr2x1EEI24fCdxRUoAYHcnzW`)
 - **Git Integration:** `harshjsh01/apraudit` (`main` branch auto-deploys to production)
-- **Live Vercel URL:** `https://apraudit.vercel.app`
-- **Attached Custom Domains:** `apraudit.in` (primary) and `www.apraudit.in` (`308` redirect → `apraudit.in`)
+- **Live Domains:** `https://apraudit.in/` (primary) and `https://www.apraudit.in/` (`308` redirect → `apraudit.in`), both verified on Vercel (`misconfigured: false`, SSL active).
 
 ---
 
-## 2. Connecting the GoDaddy Domain Without Breaking Email
+## 2. GoDaddy Nameservers & DNS Configuration (Configured & Verified)
 
-> **IMPORTANT:** Keep your **GoDaddy Nameservers** active once switched from registry defaults. Do **NOT** switch nameservers to Vercel if your email (`contact@apraudit.in`) is managed in GoDaddy, unless you manually re-create every `MX`, `TXT` (SPF/DKIM/DMARC), and `CNAME` (autodiscover) record in Vercel DNS.
+> **CRITICAL RULE:** Keep **GoDaddy Nameservers** (`NS67.DOMAINCONTROL.COM`, `NS68.DOMAINCONTROL.COM`) active. Do **NOT** switch nameservers to Vercel, because `contact@apraudit.in` is hosted through GoDaddy Email DNS records.
 
-### Current DNS Note
-When checked via Vercel (`get_domain_config`), `apraudit.in` showed nameservers `ns1.registry.in`–`ns4.registry.in` with no `A` or `CNAME` records yet. Ensure GoDaddy's nameservers are active for `apraudit.in` in your GoDaddy domain settings so GoDaddy DNS records take effect.
-
-In **GoDaddy → DNS Management** for `apraudit.in`, add/update **only the web records** assigned by Vercel for this project:
-1. **Apex (`@`) `A` Record:** Point `@` to `216.198.79.1` (Vercel Rank 1 project IPv4; Rank 2 fallback is `76.76.21.21`). Remove any conflicting GoDaddy parking `A` record for `@`.
-2. **`www` `CNAME` Record:** Point `www` to `b536d7f4a38a495e.vercel-dns-017.com` (Vercel Rank 1 project CNAME; fallback `cname.vercel-dns.com`).
-3. **Leave all email DNS records untouched:** Do not delete existing `MX`, `TXT` (`v=spf1 ...`), `CNAME` (`autodiscover`, `selector1._domainkey`, etc.) records used by GoDaddy Email or Zoho Mail.
+### Verified DNS Records in GoDaddy for `apraudit.in`
+- **Web Hosting (Vercel):**
+  - `A` (`@`) → `216.198.79.1` (TTL 600s)
+  - `CNAME` (`www`) → `b536d7f4a38a495e.vercel-dns-017.com.`
+- **GoDaddy Email (`contact@apraudit.in`):**
+  - `MX` (`@`, Priority 0) → `smtp.secureserver.net.`
+  - `MX` (`@`, Priority 10) → `mailstore1.secureserver.net.`
+  - `TXT` (`@`) → `v=spf1 include:secureserver.net -all`
+  - `CNAME` (`email`) → `email.secureserver.net.`
+  - Existing `_dmarc` and `_domainconnect` records preserved.
 
 ---
 
-## 3. Email Setup Notes (`contact@apraudit.in`)
+## 3. Email Operations & Team Inbox Organization (`contact@apraudit.in`)
 
-- **Using GoDaddy Email (Professional Email / Microsoft 365):**
-  - Keep GoDaddy's auto-configured `MX`, `SPF`, and `DKIM` records.
-  - Create or alias `contact@apraudit.in` (and verify the inbox receives mail).
-  - Supports IMAP/SMTP/Outlook/mobile mail apps out of the box.
-- **Using Zoho Mail (if switching or adding free mailboxes later):**
-  - Zoho Forever Free supports **1 custom domain**, **up to 5 users**, **5 GB/user**, webmail + Zoho Mail app only (**no IMAP/POP/SMTP on the free tier**).
-  - Requires replacing GoDaddy's `MX` and `SPF` records with Zoho's (`mx.zoho.in` / region-specific records) and adding Zoho's verification `TXT` + `DKIM` records.
-  - Note: Do **not** mix two different mail providers' `MX` records for `@` at the same time — pick either GoDaddy Email or Zoho Mail for `@apraudit.in`.
+- **Current Mailbox:** GoDaddy **Professional Email Pro Light** (`contact@apraudit.in`, IMAP/SMTP/Webmail enabled).
+- **Recommended Inbox Organization (for Phase 2 Automated Forms):**
+  - Pair a Vercel serverless form endpoint with structured subject tags (`[APR-REQ]` / `[APR-ENQ]`, jurisdiction tags, primary service tags, and Reference IDs `APR-YYYY-XXXX`).
+  - Add GoDaddy Webmail filter rules matching Subject tags (`[APR-REQ]`, `[APR-ENQ]`, region tags) to auto-route submissions into team triage folders (`01 - New Requirements`, `02 - General Enquiries`, regional queues).
+- **Comparison Note (Zoho Mail Forever Free):** Zoho Free allows up to 5 users/5 GB each on webmail + Zoho app (**no IMAP/POP/SMTP**). Because `contact@apraudit.in` is already active on GoDaddy Pro Light with full IMAP/SMTP support, staying on GoDaddy avoids mailbox migration downtime.

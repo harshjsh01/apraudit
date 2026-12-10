@@ -1,6 +1,6 @@
 # APR Audit — Codebase Tree Structure
 **File:** `docs/tree_structure.md`  
-**Status:** Active | **Version:** 2.0.0  
+**Status:** Active | **Version:** 2.1.0  
 **Repository:** [harshjsh01/apraudit](https://github.com/harshjsh01/apraudit)
 
 ---
@@ -16,33 +16,35 @@ apraudit-website/
 ├── AGENTS.md                  # AI agent guide, conventions, and workflows
 ├── LICENSE                    # Proprietary All-Rights-Reserved client license
 ├── README.md                  # Human-facing overview, Vite commands, and doc index
-├── package.json               # Vite, TypeScript, Three.js, @oddbird/popover-polyfill
+├── package.json               # Vite, TypeScript, Three.js, @oddbird/popover-polyfill, flag-icons
 ├── package-lock.json          # Locked npm dependency graph
 ├── tsconfig.json              # Strict TypeScript compiler options
 ├── vite.config.ts             # Multi-page Rollup configuration for 6 HTML entrypoints
 ├── vercel.json                # Vercel route config and security headers
-├── index.html                 # Overview page with Three.js 3D globe hero & deadline helper
+├── index.html                 # Overview page with 3D Earth backdrop, A-P-R-Audit & FYE helper
 ├── platform.html              # 4-step workflow, corporate/firm tabs & FAQ accordion
-├── jurisdictions.html         # Regional filter & search explorer for 27+ jurisdictions
+├── jurisdictions.html         # Regional filter, search & vector flags for 27+ jurisdictions
 ├── services.html              # 7 service lines with multi-service bundle launcher
-├── requirements.html          # Structured intake form + sticky live summary sidebar
+├── requirements.html          # Structured intake form, country flags & sticky summary sidebar
 ├── contact.html               # General enquiry form, Mumbai office & Legal/Privacy
 ├── public/
 │   ├── favicon.svg            # Navy/gold APR SVG favicon
 │   ├── robots.txt             # Search crawler directives and sitemap pointer
 │   └── sitemap.xml            # XML sitemap for all 6 pages on https://apraudit.in/
 ├── src/
-│   ├── main.ts                # Entrypoint (code-splits Three.js globeScene when #apr-globe exists)
+│   ├── main.ts                # Entrypoint (code-splits Three.js globeScene for #apr-bg-globe)
+│   ├── vite-env.d.ts          # Vite client asset type declarations (.svg imports)
 │   ├── data/
 │   │   ├── aprData.ts         # Strongly typed globe hubs and APR deadline copy
-│   │   └── earthDots.ts       # Natural Earth 110m dot-matrix dataset (15,896 land + 4,416 coast dots)
+│   │   ├── countryFlags.ts    # 27 bundled 4:3 SVG flag imports + createCountryFlag() helper
+│   │   └── earthDots.ts       # Natural Earth 110m dot-matrix dataset (15,896 land + 4,416 coast)
 │   ├── styles/
-│   │   └── main.css           # Shared design system, @view-transition, 3D tilt, responsive nav
+│   │   └── main.css           # Shared Light/Dark design system, halos, @view-transition & nav
 │   ├── three/
-│   │   └── globeScene.ts      # Three.js WebGL 3D globe, arcs, signals, pins & pause controls
+│   │   └── globeScene.ts      # Three.js full-page WebGL Earth, arcs, signals, pins & pause toggle
 │   └── ui/
-│       ├── forms.ts           # Accessible inline validation, query prefill, mailto + Copy Draft
-│       └── interactions.ts    # Popover nav, 3D tilt, tabs, filters, bundle builder & FAQ toggle
+│       ├── forms.ts           # Accessible validation, query prefill, flags, mailto + Copy Draft
+│       └── interactions.ts    # Theme toggle, popover nav, 3D tilt, tabs, filters & FAQ toggle
 └── docs/
     ├── DEPLOYMENT.md          # Vercel hosting, GoDaddy DNS & email setup guide
     ├── KNOWN_ISSUES.md        # Placeholders, technical debt, and known UX limitations
