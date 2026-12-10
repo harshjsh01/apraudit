@@ -5,6 +5,57 @@ export function initInteractions(prefersMotion: () => boolean): void {
   const yr = document.getElementById('yr');
   if (yr) yr.textContent = String(new Date().getFullYear());
 
+  // Two-state Sun/Moon color-scheme toggle (System default <-> Override)
+  const themeToggle = document.getElementById('theme-toggle') as HTMLButtonElement | null;
+  const colorSchemeMeta = document.querySelector<HTMLMetaElement>('meta[name="color-scheme"]');
+  const colorSchemeMedia = window.matchMedia('(prefers-color-scheme: dark)');
+
+  if (themeToggle && colorSchemeMeta) {
+    const getSystemTheme = (): 'light' | 'dark' =>
+      colorSchemeMedia.matches ? 'dark' : 'light';
+
+    const getStoredTheme = (): 'light' | 'dark' | null => {
+      try {
+        const val = localStorage.getItem('color-scheme');
+        return val === 'light' || val === 'dark' ? val : null;
+      } catch {
+        return null;
+      }
+    };
+
+    const applySchemeMeta = () => {
+      const stored = getStoredTheme();
+      colorSchemeMeta.content = stored ?? 'light dark';
+      window.dispatchEvent(new Event('themechange'));
+    };
+
+    themeToggle.addEventListener('click', () => {
+      const systemTheme = getSystemTheme();
+      const renderedTheme = getStoredTheme() ?? systemTheme;
+      const targetTheme = renderedTheme === 'dark' ? 'light' : 'dark';
+
+      try {
+        if (targetTheme === systemTheme) {
+          localStorage.removeItem('color-scheme');
+        } else {
+          localStorage.setItem('color-scheme', targetTheme);
+        }
+      } catch {
+        // Fallback when storage is blocked
+      }
+
+      colorSchemeMeta.content =
+        targetTheme === systemTheme ? 'light dark' : targetTheme;
+      window.dispatchEvent(new Event('themechange'));
+    });
+
+    window.addEventListener('storage', (e) => {
+      if (e.key === 'color-scheme') {
+        applySchemeMeta();
+      }
+    });
+  }
+
   // Responsive single-tree navbar measurement (inline when it fits, popover when narrow)
   const header = document.querySelector<HTMLElement>('.site-header');
   const headerInner = header?.querySelector<HTMLElement>('.header-inner');

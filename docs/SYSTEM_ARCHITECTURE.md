@@ -26,8 +26,8 @@ APR Audit is built as a **6-page Vite + TypeScript Multi-Page Application (MPA)*
 
 ### 1.1 Key Characteristics
 - **Multi-Page Rollup Build (`vite.config.ts`):** Compiles 6 clean HTML entrypoints (`index.html`, `platform.html`, `jurisdictions.html`, `services.html`, `requirements.html`, `contact.html`) with strict TypeScript checking (`tsc --noEmit && vite build`).
-- **Code-Split Three.js Full-Page Background Scene:** `src/three/globeScene.ts` renders an unframed, fixed full-viewport rotating 3D Earth (`#apr-bg-globe`) with continental wireframes (`src/data/worldGeo.ts`), triangulated constellation dome, gold audit-network arcs, scroll-linked parallax tilt, and footer Pause/Play toggle (`#globe-toggle`).
-- **System Light & Dark Theme:** Uses `<meta name="color-scheme" content="light dark" />`, `color-scheme: light dark`, `light-dark()`, `@media (prefers-color-scheme: dark)` fallbacks, and live JS theme palette updates for the 3D Three.js scene.
+- **Code-Split Three.js Full-Page Background Scene:** `src/three/globeScene.ts` renders an unframed, fixed full-viewport rotating 3D Earth (`#apr-bg-globe`) using Natural Earth 110m dot-matrix land and coastline points (`src/data/earthDots.ts`: 15,896 land + 4,416 coast dots), a solid ocean occlusion sphere, custom Fresnel atmosphere shader, gold/cyan audit-network arcs, scroll-linked parallax tilt, and footer Pause/Play toggle (`#globe-toggle`).
+- **System Light/Dark Theme + Sun/Moon Toggle:** Uses `<meta name="color-scheme" content="light dark" />` with an inline FOUC-prevention script, CSS `:root:has(> head > meta[name="color-scheme"])` mapping, `light-dark()` + `@media (prefers-color-scheme: dark)` fallbacks, a two-state header Sun/Moon `#theme-toggle` button (`localStorage`), and live Three.js theme palette updates.
 - **Native Browser Primitives:** Cross-document `@view-transition`, scroll-driven CSS reveals, native `<details>`/`<summary>` accordions with `::details-content` animation, and a single-tree `<nav>` switching between inline links and anchored `popover="auto"` menu.
 
 ---

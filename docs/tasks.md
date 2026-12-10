@@ -22,7 +22,7 @@
 - [x] **TASK-154:** Create Vercel project (`apraudit` on team `Y dix`), deploy `main` to `https://apraudit.vercel.app`, and attach `apraudit.in` + `www.apraudit.in`.
 - [x] **TASK-155:** Modernize UI/UX with **Vite + TypeScript + Three.js** across 6 dedicated pages (`index.html`, `platform.html`, `jurisdictions.html`, `services.html`, `requirements.html`, `contact.html`), interactive 3D WebGL globe, service bundle builder, jurisdiction explorer, cross-document view transitions, accessible inline validation, and Copy Email Draft fallback.
 - [x] **TASK-156:** Configure GoDaddy DNS (`@` `A`, `www` `CNAME`, `MX`, `SPF`), verify `apraudit.in` + `www.apraudit.in` SSL on Vercel, and configure Vercel project for Vite (`dist/`).
-- [x] **TASK-157:** Replace framed hero globe with full-website rotating Three.js continent-wireframe Earth background (`#apr-bg-globe`), add automatic system Light/Dark mode (`color-scheme: light dark` + `light-dark()`), and verify responsiveness across 360px, 768px, and 1280px viewports.
+- [x] **TASK-157:** Replace framed hero globe with full-website rotating Three.js **20,312-dot Natural Earth** continent-silhouette Earth background (`#apr-bg-globe`), add automatic system Light/Dark mode plus header Sun/Moon `#theme-toggle`, and verify responsiveness across 360px, 768px, and 1280px viewports.
 - [ ] **TASK-158:** Replace footer legal entity placeholder across all 6 HTML pages with client-provided registration details and test `contact@apraudit.in` inbox delivery end-to-end.
 
 ---

@@ -1,6 +1,6 @@
 import * as THREE from 'three';
 import { GLOBE_HUBS } from '../data/aprData';
-import { CONTINENT_OUTLINES } from '../data/worldGeo';
+import { EARTH_COAST_B64, EARTH_LAND_B64 } from '../data/earthDots';
 
 interface ArcSignal {
   curve: THREE.QuadraticBezierCurve3;
@@ -16,6 +16,61 @@ function latLonToVector3(latDeg: number, lonDeg: number, radius: number): THREE.
     radius * Math.cos(phi),
     radius * Math.sin(phi) * Math.sin(theta)
   );
+}
+
+function decodeBase64Points(b64: string, radius: number): Float32Array {
+  const binary = atob(b64);
+  const bytes = new Uint8Array(binary.length);
+  for (let i = 0; i < binary.length; i++) {
+    bytes[i] = binary.charCodeAt(i);
+  }
+  const int16 = new Int16Array(bytes.buffer);
+  const count = int16.length / 2;
+  const positions = new Float32Array(count * 3);
+
+  for (let i = 0; i < count; i++) {
+    const lat = int16[i * 2] / 100;
+    const lon = int16[i * 2 + 1] / 100;
+    const v = latLonToVector3(lat, lon, radius);
+    positions[i * 3] = v.x;
+    positions[i * 3 + 1] = v.y;
+    positions[i * 3 + 2] = v.z;
+  }
+  return positions;
+}
+
+function createGlowDotTexture(softEdge: boolean): THREE.CanvasTexture {
+  const size = 64;
+  const canvas = document.createElement('canvas');
+  canvas.width = size;
+  canvas.height = size;
+  const ctx = canvas.getContext('2d')!;
+  const half = size / 2;
+  const grad = ctx.createRadialGradient(half, half, 0, half, half, half);
+  if (softEdge) {
+    grad.addColorStop(0, 'rgba(255, 255, 255, 1)');
+    grad.addColorStop(0.28, 'rgba(255, 255, 255, 0.88)');
+    grad.addColorStop(0.6, 'rgba(255, 255, 255, 0.25)');
+    grad.addColorStop(1, 'rgba(255, 255, 255, 0)');
+  } else {
+    grad.addColorStop(0, 'rgba(255, 255, 255, 1)');
+    grad.addColorStop(0.55, 'rgba(255, 255, 255, 0.92)');
+    grad.addColorStop(0.85, 'rgba(255, 255, 255, 0.28)');
+    grad.addColorStop(1, 'rgba(255, 255, 255, 0)');
+  }
+  ctx.fillStyle = grad;
+  ctx.fillRect(0, 0, size, size);
+  const tex = new THREE.CanvasTexture(canvas);
+  tex.needsUpdate = true;
+  return tex;
+}
+
+export function getEffectiveDarkMode(): boolean {
+  const meta = document.querySelector<HTMLMetaElement>('meta[name="color-scheme"]');
+  const content = meta?.content?.trim();
+  if (content === 'dark') return true;
+  if (content === 'light') return false;
+  return window.matchMedia('(prefers-color-scheme: dark)').matches;
 }
 
 export function initGlobeScene(prefersMotion: () => boolean): void {
@@ -38,114 +93,106 @@ export function initGlobeScene(prefersMotion: () => boolean): void {
   renderer.setPixelRatio(Math.min(window.devicePixelRatio || 1, 2));
 
   const scene = new THREE.Scene();
-  const camera = new THREE.PerspectiveCamera(42, 1, 0.1, 100);
-  camera.position.set(0, 0.25, 4.1);
+  const camera = new THREE.PerspectiveCamera(38, 1, 0.1, 100);
+  camera.position.set(0, 0.15, 4.35);
 
   const globeGroup = new THREE.Group();
-  globeGroup.rotation.y = -2.35;
-  globeGroup.rotation.x = 0.28;
+  // Start rotated facing India, Middle East, Europe & Africa
+  let baseRotY = -2.25;
+  globeGroup.rotation.y = baseRotY;
+  globeGroup.rotation.x = 0.26;
   scene.add(globeGroup);
 
-  const radius = 1.65;
+  const radius = 1.68;
+  const dotTex = createGlowDotTexture(false);
+  const flareTex = createGlowDotTexture(true);
 
-  // Core sphere
-  const coreGeo = new THREE.SphereGeometry(radius * 0.992, 48, 36);
-  const coreMat = new THREE.MeshBasicMaterial({
-    color: 0x06192c,
-    transparent: true,
-    opacity: 0.78,
+  // Solid ocean sphere occludes back-side continents cleanly
+  const oceanGeo = new THREE.SphereGeometry(radius * 0.992, 64, 48);
+  const oceanMat = new THREE.MeshBasicMaterial({
+    color: 0x051324,
   });
-  globeGroup.add(new THREE.Mesh(coreGeo, coreMat));
+  globeGroup.add(new THREE.Mesh(oceanGeo, oceanMat));
 
-  // Inner latitude/longitude grid sphere
-  const gridGeo = new THREE.SphereGeometry(radius * 0.996, 28, 18);
+  // Subtle ocean latitude/longitude wireframe
+  const gridGeo = new THREE.SphereGeometry(radius * 0.996, 36, 20);
   const gridEdges = new THREE.EdgesGeometry(gridGeo);
   const gridMat = new THREE.LineBasicMaterial({
-    color: 0x245582,
+    color: 0x16416b,
     transparent: true,
-    opacity: 0.22,
+    opacity: 0.24,
   });
   globeGroup.add(new THREE.LineSegments(gridEdges, gridMat));
 
-  // Real continental coastlines + faceted triangulation lines + coastline vertex points
-  const coastPositions: number[] = [];
-  const facetPositions: number[] = [];
-  const nodePositions: number[] = [];
+  // Real Natural Earth 15,896 land dots
+  const landPositions = decodeBase64Points(EARTH_LAND_B64, radius * 1.003);
+  const landGeo = new THREE.BufferGeometry();
+  landGeo.setAttribute('position', new THREE.BufferAttribute(landPositions, 3));
+  const landMat = new THREE.PointsMaterial({
+    color: 0xf6d5be,
+    map: dotTex,
+    size: 0.025,
+    transparent: true,
+    opacity: 0.92,
+    depthWrite: false,
+  });
+  globeGroup.add(new THREE.Points(landGeo, landMat));
 
-  for (const ring of CONTINENT_OUTLINES) {
-    const pts = ring.map(([lat, lon]) => latLonToVector3(lat, lon, radius * 1.004));
-
-    for (let i = 0; i < pts.length - 1; i++) {
-      const a = pts[i];
-      const b = pts[i + 1];
-      coastPositions.push(a.x, a.y, a.z, b.x, b.y, b.z);
-      nodePositions.push(a.x, a.y, a.z);
-
-      // Connect nearby vertices within the same continent to create the faceted wireframe look
-      for (let j = i + 2; j < pts.length - 1; j++) {
-        const c = pts[j];
-        const dist = a.distanceTo(c);
-        if (dist > 0.18 && dist < 0.62 && (i + j) % 3 === 0) {
-          facetPositions.push(a.x, a.y, a.z, c.x, c.y, c.z);
-        }
-      }
-    }
-  }
-
+  // Sharp Natural Earth 4,416 coastline contour dots
+  const coastPositions = decodeBase64Points(EARTH_COAST_B64, radius * 1.006);
   const coastGeo = new THREE.BufferGeometry();
-  coastGeo.setAttribute('position', new THREE.Float32BufferAttribute(coastPositions, 3));
-  const coastMat = new THREE.LineBasicMaterial({
-    color: 0x5cc4ff,
+  coastGeo.setAttribute('position', new THREE.BufferAttribute(coastPositions, 3));
+  const coastMat = new THREE.PointsMaterial({
+    color: 0xfff5ed,
+    map: dotTex,
+    size: 0.022,
     transparent: true,
-    opacity: 0.72,
+    opacity: 0.96,
+    depthWrite: false,
   });
-  globeGroup.add(new THREE.LineSegments(coastGeo, coastMat));
+  globeGroup.add(new THREE.Points(coastGeo, coastMat));
 
-  const facetGeo = new THREE.BufferGeometry();
-  facetGeo.setAttribute('position', new THREE.Float32BufferAttribute(facetPositions, 3));
-  const facetMat = new THREE.LineBasicMaterial({
-    color: 0x4ca6e8,
+  // Atmospheric Fresnel rim shader (luminous blue halo along sphere edge)
+  const atmosGeo = new THREE.SphereGeometry(radius * 1.05, 64, 48);
+  const atmosColor = new THREE.Color(0x38bdf8);
+  const atmosMat = new THREE.ShaderMaterial({
+    uniforms: {
+      uColor: { value: atmosColor },
+      uIntensity: { value: 0.72 },
+    },
+    vertexShader: `
+      varying vec3 vNormal;
+      varying vec3 vViewDir;
+      void main() {
+        vec4 mvPosition = modelViewMatrix * vec4(position, 1.0);
+        vNormal = normalize(normalMatrix * normal);
+        vViewDir = normalize(-mvPosition.xyz);
+        gl_Position = projectionMatrix * mvPosition;
+      }
+    `,
+    fragmentShader: `
+      uniform vec3 uColor;
+      uniform float uIntensity;
+      varying vec3 vNormal;
+      varying vec3 vViewDir;
+      void main() {
+        float fresnel = pow(max(0.0, 1.0 - dot(vNormal, vViewDir)), 3.4);
+        gl_FragColor = vec4(uColor, fresnel * uIntensity);
+      }
+    `,
     transparent: true,
-    opacity: 0.26,
+    depthWrite: false,
+    side: THREE.FrontSide,
+    blending: THREE.AdditiveBlending,
   });
-  globeGroup.add(new THREE.LineSegments(facetGeo, facetMat));
+  const atmosMesh = new THREE.Mesh(atmosGeo, atmosMat);
+  scene.add(atmosMesh);
 
-  const nodesGeo = new THREE.BufferGeometry();
-  nodesGeo.setAttribute('position', new THREE.Float32BufferAttribute(nodePositions, 3));
-  const nodesMat = new THREE.PointsMaterial({
-    color: 0xaee2ff,
-    size: 0.024,
-    transparent: true,
-    opacity: 0.72,
-  });
-  globeGroup.add(new THREE.Points(nodesGeo, nodesMat));
-
-  // Outer geodesic constellation network dome (like reference image horizon mesh)
-  const outerGeo = new THREE.IcosahedronGeometry(radius * 1.15, 2);
-  const outerEdges = new THREE.EdgesGeometry(outerGeo);
-  const outerMat = new THREE.LineBasicMaterial({
-    color: 0x62b6f5,
-    transparent: true,
-    opacity: 0.18,
-  });
-  globeGroup.add(new THREE.LineSegments(outerEdges, outerMat));
-
-  // Outer horizon glow ring
-  const rimGeo = new THREE.RingGeometry(radius * 1.005, radius * 1.03, 96);
-  const rimMat = new THREE.MeshBasicMaterial({
-    color: 0x7dd3fc,
-    side: THREE.DoubleSide,
-    transparent: true,
-    opacity: 0.22,
-  });
-  const rimMesh = new THREE.Mesh(rimGeo, rimMat);
-  scene.add(rimMesh);
-
-  // Ambient starfield / data particles
-  const starCount = 200;
+  // Subtle ambient space particles
+  const starCount = 240;
   const starPositions = new Float32Array(starCount * 3);
   for (let i = 0; i < starCount; i++) {
-    const r = radius * 1.35 + ((i * 73) % 120) * 0.015;
+    const r = radius * 1.24 + ((i * 73) % 120) * 0.016;
     const theta = i * 2.39996;
     const phi = Math.acos(1 - (2 * (i + 0.5)) / starCount);
     starPositions[i * 3] = r * Math.sin(phi) * Math.cos(theta);
@@ -155,112 +202,110 @@ export function initGlobeScene(prefersMotion: () => boolean): void {
   const starsGeo = new THREE.BufferGeometry();
   starsGeo.setAttribute('position', new THREE.BufferAttribute(starPositions, 3));
   const starsMat = new THREE.PointsMaterial({
-    color: 0xb6d6f5,
-    size: 0.022,
+    color: 0x8ec5f7,
+    map: flareTex,
+    size: 0.032,
     transparent: true,
-    opacity: 0.42,
+    opacity: 0.45,
+    depthWrite: false,
   });
   scene.add(new THREE.Points(starsGeo, starsMat));
 
-  // Gold 3D audit-network arcs from India (Mumbai) to global hubs
+  // Global audit-network arcs & glowing cyan/gold nodes connecting India to hubs
   const signals: ArcSignal[] = [];
   const originHub = GLOBE_HUBS[0];
-  const originVec = latLonToVector3(originHub.lat, originHub.lon, radius * 1.01);
+  const originVec = latLonToVector3(originHub.lat, originHub.lon, radius * 1.012);
 
-  const primaryMat = new THREE.MeshBasicMaterial({ color: 0xffffff });
-  const hubMat = new THREE.MeshBasicMaterial({ color: 0xe0b565 });
-  const signalMat = new THREE.MeshBasicMaterial({ color: 0xfde68a });
-  const arcMat = new THREE.LineBasicMaterial({
-    color: 0xe0b565,
+  const flarePoints: number[] = [];
+  for (const hub of GLOBE_HUBS) {
+    const p = latLonToVector3(hub.lat, hub.lon, radius * 1.014);
+    flarePoints.push(p.x, p.y, p.z);
+  }
+  const hubFlareGeo = new THREE.BufferGeometry();
+  hubFlareGeo.setAttribute('position', new THREE.Float32BufferAttribute(flarePoints, 3));
+  const hubFlareMat = new THREE.PointsMaterial({
+    color: 0x38bdf8,
+    map: flareTex,
+    size: 0.16,
     transparent: true,
-    opacity: 0.56,
+    opacity: 0.92,
+    depthWrite: false,
+  });
+  globeGroup.add(new THREE.Points(hubFlareGeo, hubFlareMat));
+
+  const arcMat = new THREE.LineBasicMaterial({
+    color: 0x7dd3fc,
+    transparent: true,
+    opacity: 0.34,
   });
 
-  const markerGeoPrimary = new THREE.SphereGeometry(0.036, 12, 12);
-  const markerGeoHub = new THREE.SphereGeometry(0.022, 10, 10);
-  const signalGeo = new THREE.SphereGeometry(0.016, 8, 8);
+  const signalMat = new THREE.MeshBasicMaterial({ color: 0x7dd3fc });
+  const signalGeo = new THREE.SphereGeometry(0.015, 8, 8);
 
-  for (const hub of GLOBE_HUBS) {
-    const pos = latLonToVector3(hub.lat, hub.lon, radius * 1.01);
-    const marker = new THREE.Mesh(
-      hub.primary ? markerGeoPrimary : markerGeoHub,
-      hub.primary ? primaryMat : hubMat
-    );
-    marker.position.copy(pos);
-    globeGroup.add(marker);
+  for (let i = 1; i < GLOBE_HUBS.length; i++) {
+    const hub = GLOBE_HUBS[i];
+    const pos = latLonToVector3(hub.lat, hub.lon, radius * 1.012);
+    const mid = originVec.clone().add(pos).multiplyScalar(0.5);
+    const chord = originVec.distanceTo(pos);
+    mid.normalize().multiplyScalar(radius + Math.min(0.42, chord * 0.22));
 
-    if (!hub.primary) {
-      const mid = originVec.clone().add(pos).multiplyScalar(0.5);
-      const chord = originVec.distanceTo(pos);
-      mid.normalize().multiplyScalar(radius + Math.min(0.55, chord * 0.25));
+    const curve = new THREE.QuadraticBezierCurve3(originVec, mid, pos);
+    const arcGeo = new THREE.BufferGeometry().setFromPoints(curve.getPoints(40));
+    globeGroup.add(new THREE.Line(arcGeo, arcMat));
 
-      const curve = new THREE.QuadraticBezierCurve3(originVec, mid, pos);
-      const arcGeo = new THREE.BufferGeometry().setFromPoints(curve.getPoints(36));
-      globeGroup.add(new THREE.Line(arcGeo, arcMat));
-
-      const signalMesh = new THREE.Mesh(signalGeo, signalMat);
-      globeGroup.add(signalMesh);
-      signals.push({
-        curve,
-        mesh: signalMesh,
-        offset: signals.length * 0.14,
-      });
-    }
+    const signalMesh = new THREE.Mesh(signalGeo, signalMat);
+    globeGroup.add(signalMesh);
+    signals.push({
+      curve,
+      mesh: signalMesh,
+      offset: i * 0.13,
+    });
   }
 
-  // Adaptive Dark / Light system theme palette
-  const colorSchemeMedia = window.matchMedia('(prefers-color-scheme: dark)');
+  // Adaptive Dark / Light palette (supports both OS default and manual toggle)
   const applyThemePalette = (isDark: boolean) => {
     if (isDark) {
-      coreMat.color.setHex(0x06192c);
-      coreMat.opacity = 0.78;
-      gridMat.color.setHex(0x245582);
-      gridMat.opacity = 0.22;
-      coastMat.color.setHex(0x5cc4ff);
-      coastMat.opacity = 0.74;
-      facetMat.color.setHex(0x4ca6e8);
-      facetMat.opacity = 0.26;
-      nodesMat.color.setHex(0xaee2ff);
-      nodesMat.opacity = 0.72;
-      outerMat.color.setHex(0x62b6f5);
-      outerMat.opacity = 0.18;
-      rimMat.color.setHex(0x7dd3fc);
-      rimMat.opacity = 0.22;
-      starsMat.color.setHex(0xb6d6f5);
-      starsMat.opacity = 0.42;
-      arcMat.color.setHex(0xe0b565);
-      arcMat.opacity = 0.56;
-      hubMat.color.setHex(0xe0b565);
-      primaryMat.color.setHex(0xffffff);
+      oceanMat.color.setHex(0x051324);
+      gridMat.color.setHex(0x16416b);
+      gridMat.opacity = 0.24;
+      landMat.color.setHex(0xf6d5be);
+      landMat.opacity = 0.9;
+      coastMat.color.setHex(0xfff5ed);
+      coastMat.opacity = 0.96;
+      atmosColor.setHex(0x38bdf8);
+      atmosMat.uniforms.uIntensity.value = 0.72;
+      atmosMat.blending = THREE.AdditiveBlending;
+      starsMat.color.setHex(0x8ec5f7);
+      starsMat.opacity = 0.45;
+      hubFlareMat.color.setHex(0x38bdf8);
+      arcMat.color.setHex(0x7dd3fc);
+      arcMat.opacity = 0.34;
+      signalMat.color.setHex(0xe0f2fe);
     } else {
-      coreMat.color.setHex(0xe6eef7);
-      coreMat.opacity = 0.65;
-      gridMat.color.setHex(0x9cb4ce);
+      oceanMat.color.setHex(0xdce8f4);
+      gridMat.color.setHex(0x9fb8d4);
       gridMat.opacity = 0.28;
-      coastMat.color.setHex(0x164470);
-      coastMat.opacity = 0.52;
-      facetMat.color.setHex(0x2e6499);
-      facetMat.opacity = 0.18;
-      nodesMat.color.setHex(0x12385c);
-      nodesMat.opacity = 0.45;
-      outerMat.color.setHex(0x3a6a9c);
-      outerMat.opacity = 0.14;
-      rimMat.color.setHex(0x5b89b8);
-      rimMat.opacity = 0.16;
+      landMat.color.setHex(0x163d66);
+      landMat.opacity = 0.62;
+      coastMat.color.setHex(0x0a1f33);
+      coastMat.opacity = 0.78;
+      atmosColor.setHex(0x2563eb);
+      atmosMat.uniforms.uIntensity.value = 0.32;
+      atmosMat.blending = THREE.NormalBlending;
       starsMat.color.setHex(0x6483a3);
-      starsMat.opacity = 0.3;
+      starsMat.opacity = 0.24;
+      hubFlareMat.color.setHex(0xb9812a);
       arcMat.color.setHex(0xb9812a);
-      arcMat.opacity = 0.62;
-      hubMat.color.setHex(0xb9812a);
-      primaryMat.color.setHex(0x0a1f33);
+      arcMat.opacity = 0.45;
+      signalMat.color.setHex(0x0a1f33);
     }
+    atmosMat.needsUpdate = true;
   };
 
   let userPaused = !prefersMotion();
   let tabHidden = document.visibilityState === 'hidden';
   let rafId = 0;
   let clockT = 0;
-  let baseRotY = -2.35;
 
   const positionGlobeForViewport = () => {
     const w = window.innerWidth;
@@ -271,24 +316,24 @@ export function initGlobeScene(prefersMotion: () => boolean): void {
     camera.aspect = w / h;
     camera.updateProjectionMatrix();
 
-    // Position the rotating globe cleanly behind content across every screen width
     if (w >= 960) {
-      globeGroup.position.set(0.95, -0.32, 0);
-      globeGroup.scale.setScalar(1.08);
+      globeGroup.position.set(0.95, -0.15, 0);
+      globeGroup.scale.setScalar(1.06);
     } else if (w >= 640) {
-      globeGroup.position.set(0.35, -0.45, -0.2);
-      globeGroup.scale.setScalar(0.96);
+      globeGroup.position.set(0.35, -0.32, -0.2);
+      globeGroup.scale.setScalar(0.92);
     } else {
-      globeGroup.position.set(0, -0.55, -0.45);
-      globeGroup.scale.setScalar(0.84);
+      globeGroup.position.set(0, -0.45, -0.45);
+      globeGroup.scale.setScalar(0.78);
     }
-    rimMesh.position.copy(globeGroup.position);
-    rimMesh.scale.copy(globeGroup.scale);
+    atmosMesh.position.copy(globeGroup.position);
+    atmosMesh.scale.copy(globeGroup.scale);
   };
 
   const renderFrame = () => {
-    const scrollProgress = Math.min(1, window.scrollY / Math.max(1, document.body.scrollHeight - window.innerHeight));
-    globeGroup.rotation.x = 0.26 + scrollProgress * 0.25;
+    const scrollable = Math.max(1, document.body.scrollHeight - window.innerHeight);
+    const scrollProgress = Math.min(1, window.scrollY / scrollable);
+    globeGroup.rotation.x = 0.24 + scrollProgress * 0.22;
     globeGroup.rotation.y = baseRotY + scrollProgress * 0.45;
     renderer.render(scene, camera);
   };
@@ -297,8 +342,8 @@ export function initGlobeScene(prefersMotion: () => boolean): void {
     rafId = 0;
     if (userPaused || tabHidden) return;
 
-    baseRotY += 0.0018;
-    clockT = (clockT + 0.0035) % 1;
+    baseRotY += 0.0016;
+    clockT = (clockT + 0.0032) % 1;
 
     for (const sig of signals) {
       const t = (clockT + sig.offset) % 1;
@@ -332,16 +377,20 @@ export function initGlobeScene(prefersMotion: () => boolean): void {
     sig.curve.getPoint(sig.offset % 1, sig.mesh.position);
   }
 
-  applyThemePalette(colorSchemeMedia.matches);
+  applyThemePalette(getEffectiveDarkMode());
   positionGlobeForViewport();
   syncToggleLabel();
   renderFrame();
   start();
 
-  colorSchemeMedia.addEventListener('change', (e) => {
-    applyThemePalette(e.matches);
+  const colorSchemeMedia = window.matchMedia('(prefers-color-scheme: dark)');
+  const onThemeUpdated = () => {
+    applyThemePalette(getEffectiveDarkMode());
     renderFrame();
-  });
+  };
+
+  colorSchemeMedia.addEventListener('change', onThemeUpdated);
+  window.addEventListener('themechange', onThemeUpdated);
 
   window.addEventListener('resize', () => {
     positionGlobeForViewport();
@@ -375,6 +424,8 @@ export function initGlobeScene(prefersMotion: () => boolean): void {
 
   window.addEventListener('pagehide', () => {
     stop();
+    dotTex.dispose();
+    flareTex.dispose();
     renderer.dispose();
   });
 }

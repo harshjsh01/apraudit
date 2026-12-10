@@ -80,7 +80,7 @@
 }
 
 @media (prefers-color-scheme: dark) {
-  :root {
+  :root:not(:has(> head > meta[name="color-scheme"][content="light"])) {
     --heading: var(--navy-dark);
     --link: var(--navy2-dark);
     --ink: var(--ink-dark);
@@ -106,6 +106,38 @@
     --shadow-md: 0 14px 34px rgba(0, 0, 0, 0.42);
     --shadow-lg: 0 26px 56px rgba(0, 0, 0, 0.55);
   }
+}
+
+:root:has(> head > meta[name="color-scheme"][content="dark"]) {
+  color-scheme: dark;
+  --heading: var(--navy-dark);
+  --link: var(--navy2-dark);
+  --ink: var(--ink-dark);
+  --muted: var(--muted-dark);
+  --line: var(--line-dark);
+  --bg: var(--bg-dark);
+  --surface: var(--surface-dark);
+  --surface-alt: var(--surface-alt-dark);
+  --header-bg: var(--header-bg-dark);
+  --gold: var(--gold-dark);
+  --gold-bright: var(--gold-bright-dark);
+  --goldsoft: var(--goldsoft-dark);
+  --goldsoft-ink: var(--goldsoft-ink-dark);
+  --input-bg: var(--input-bg-dark);
+  --input-border: var(--input-border-dark);
+  --danger: var(--danger-dark);
+  --danger-bg: var(--danger-bg-dark);
+  --success-bg: var(--success-bg-dark);
+  --success-border: var(--success-border-dark);
+  --success-ink: var(--success-ink-dark);
+  --hero-scrim: var(--hero-scrim-dark);
+  --shadow-sm: 0 2px 12px rgba(0, 0, 0, 0.3);
+  --shadow-md: 0 14px 34px rgba(0, 0, 0, 0.42);
+  --shadow-lg: 0 26px 56px rgba(0, 0, 0, 0.55);
+}
+
+:root:has(> head > meta[name="color-scheme"][content="light"]) {
+  color-scheme: light;
 }
 
 @supports (color: light-dark(white, black)) {
@@ -395,6 +427,58 @@ section {
   display: flex;
   align-items: center;
   gap: 10px;
+}
+
+.header-actions {
+  display: flex;
+  align-items: center;
+  gap: 8px;
+}
+
+.theme-toggle {
+  display: inline-grid;
+  place-items: center;
+  width: 40px;
+  height: 40px;
+  padding: 0;
+  border-radius: 10px;
+  border: 1px solid var(--line);
+  background: var(--surface);
+  color: var(--heading);
+  cursor: pointer;
+  transition: border-color 0.15s ease, background-color 0.15s ease, transform 0.15s ease;
+}
+
+.theme-toggle:hover {
+  border-color: var(--gold-bright);
+  background: var(--goldsoft);
+}
+
+/* Show moon when light is active (click switches to dark); show sun when dark is active */
+.theme-toggle .when-dark {
+  display: none;
+}
+
+.theme-toggle .when-light {
+  display: inline-flex;
+}
+
+@media (prefers-color-scheme: dark) {
+  :root:not(:has(> head > meta[name="color-scheme"][content="light"])) .theme-toggle .when-dark {
+    display: inline-flex;
+  }
+
+  :root:not(:has(> head > meta[name="color-scheme"][content="light"])) .theme-toggle .when-light {
+    display: none;
+  }
+}
+
+:root:has(> head > meta[name="color-scheme"][content="dark"]) .theme-toggle .when-dark {
+  display: inline-flex;
+}
+
+:root:has(> head > meta[name="color-scheme"][content="dark"]) .theme-toggle .when-light {
+  display: none;
 }
 
 .menu-button {
