@@ -6,16 +6,15 @@ This document tracks unresolved placeholders, UX limitations, and technical debt
 
 ---
 
-## 1. Pre-Launch Content Placeholders
+## 1. Pre-Launch Content & Client Confirmation Items
 
-- [ ] **Missing Legal Entity & Registration Details in Footer**
+- [x] **Office Street Address Added in Footer Across All 7 HTML Pages**
   - **Locations:** All 7 HTML pages inside `src/pages/`:
     - `index.html`, `platform.html`, `jurisdictions.html`, `services.html`, `requirements.html`, `firm-registration.html`, `contact.html`
-  - **Current Text:** `[Legal entity name and registration details to be inserted here]`
-  - **Action Required:** Obtain registered legal entity name / CIN / LLPIN / registration details from client and replace in all 7 HTML footers.
+  - **Resolved Text:** Replaced `[Legal entity name and registration details to be inserted here]` with `615-616, Signature Elite, J 7, Govind Marg, Jaipur` (and added matching `PostalAddress` JSON-LD in `index.html` and `contact.html`).
 
-- [ ] **Client Confirmation of Operational Claims**
-  - **Items:** Response target (`2 Working Days` / `"We aim to reply within two working days"`) and office details (`Mumbai, India` — no street address or phone number listed) in `index.html`, `contact.html`, and footers.
+- [ ] **Client Confirmation of Operational Claims & Optional Legal Registration Number**
+  - **Items:** Confirm operational response target (`2 Working Days` / `"We aim to reply within two working days"`), whether `Mumbai, India` under Contact should be reconciled with the Jaipur office address (`615-616, Signature Elite, J 7, Govind Marg, Jaipur`), and whether an incorporated entity CIN/LLPIN number should also appear in the footer.
 
 ---
 

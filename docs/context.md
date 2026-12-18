@@ -8,7 +8,7 @@
 ## 1. Project Overview
 - **Name:** APR Audit (`APR.Audit`)
 - **Domain:** `https://apraudit.in/` (Live with `www.apraudit.in` redirecting to apex)
-- **Primary Contact:** `contact@apraudit.in` | Mumbai, India
+- **Primary Contact:** `contact@apraudit.in` | `615-616, Signature Elite, J 7, Govind Marg, Jaipur` (Contact box also references Mumbai, India)
 - **Tagline:** *Audited foreign financials, matched to the right audit firm.*
 - **Meaning of "APR Audit":**
   - **A** — Advising (guidance on overseas investment reporting, timelines, and audit information needs)
@@ -38,10 +38,11 @@
   - Official 4:3 vector flags on all 27 jurisdictions in `jurisdictions.html` and `requirements.html`.
   - Dedicated partner onboarding flow (`firm-registration.html` + `POST /api/register-firm`) supporting `<= 4 MB` profile deck attachments or shareable links, mandatory firm website & country, and `[APR-FIRM]` email segmentation.
   - Automated Vercel Functions (`/api/submit-requirement`, `/api/submit-enquiry`, `/api/register-firm`) with live GoDaddy SMTP delivery (`SMTP_PASS`), Runtime Cache rate limiting, Reference IDs, and **Copy email draft** fallback (`src/ui/forms.ts`).
+  - Complete technical SEO across all 7 pages: `615-616, Signature Elite, J 7, Govind Marg, Jaipur` footer address, branded `1200×630` `public/og-image.png`, Open Graph + Twitter Cards, `Organization` / `WebSite` / `BreadcrumbList` / `FAQPage` / `OfferCatalog` / `ContactPage` JSON-LD schemas, and prioritized `public/sitemap.xml`.
   - Proprietary `LICENSE` (All Rights Reserved), `README.md`, and AI-first documentation (`AGENTS.md` + `docs/*` including `docs/API_SPEC.md`).
 - **Remaining Action Items:**
+  - Submit `https://apraudit.in/sitemap.xml` to Google Search Console and Bing Webmaster Tools.
   - Set up `[APR-FIRM]`, `[Multi-Service]`, `[Auditing]`, `[Accounting]`, `[Secretarial]`, `[Advisory]`, and `[Others]` inbox filter rules in GoDaddy Webmail.
-  - Replace `[Legal entity name and registration details to be inserted here]` in all 7 HTML footers once client entity registration details are finalized.
 
 ---
 
