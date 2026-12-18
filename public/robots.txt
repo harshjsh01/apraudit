@@ -2,6 +2,10 @@ User-agent: Googlebot
 Allow: /
 Disallow: /api/
 
+User-agent: Google-Extended
+Allow: /
+Disallow: /api/
+
 User-agent: Bingbot
 Allow: /
 Disallow: /api/
@@ -18,6 +22,10 @@ User-agent: YandexBot
 Allow: /
 Disallow: /api/
 
+User-agent: GPTBot
+Allow: /
+Disallow: /api/
+
 User-agent: OAI-SearchBot
 Allow: /
 Disallow: /api/
@@ -27,6 +35,22 @@ Allow: /
 Disallow: /api/
 
 User-agent: PerplexityBot
+Allow: /
+Disallow: /api/
+
+User-agent: Perplexity-User
+Allow: /
+Disallow: /api/
+
+User-agent: ClaudeBot
+Allow: /
+Disallow: /api/
+
+User-agent: anthropic-ai
+Allow: /
+Disallow: /api/
+
+User-agent: Meta-ExternalAgent
 Allow: /
 Disallow: /api/
 

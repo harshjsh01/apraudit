@@ -1,0 +1,67 @@
+# APR Audit — Complete Platform Reference (llms-full.txt)
+
+Canonical URL: https://apraudit.in/
+Summary index: https://apraudit.in/llms.txt
+Sitemap: https://apraudit.in/sitemap.xml
+Contact email: contact@apraudit.in
+Offices: 615-616, Signature Elite, J 7, Govind Marg, Jaipur & Mumbai, India
+
+---
+
+## What APR Audit Does
+
+APR Audit (APR.Audit) is a B2B platform that connects Indian corporates and resident investors with independent international audit and advisory firms for the audited financial statements required to file the Reserve Bank of India (RBI) Annual Performance Report (APR), and processes the audit on those participating firms' behalf.
+
+Important boundary: APR Audit is a matching and audit-processing platform — not a Chartered Accountancy (CA) or statutory audit firm. Audit opinions and reports on foreign entities are issued solely by the independent participating audit firm in the relevant jurisdiction.
+
+Meaning of APR.Audit:
+- A — Advising: Guidance on overseas investment reporting, timelines, and audit information needs.
+- P — Processing accounts: Preparing foreign entity accounts to be audit-ready and consistent with the APR.
+- R — Reporting: Supporting Annual Performance Report preparation for filing through the Authorised Dealer (AD) bank.
+- Audit — Audit matching: Connecting corporates with international audit and advisory firms and processing the audit on those firms' behalf.
+
+---
+
+## Service Lines (7)
+
+1. APR audit and reporting — Audited financial statements of foreign entities, processed through an international audit firm, and APR filing support.
+2. Tax filing — Income tax and corporate tax filings for foreign entities, coordinated with local firms.
+3. Valuation — Valuation reports for overseas investments, share issues, transfers, and restructurings.
+4. Local VAT filing — VAT, GST, and similar indirect tax registrations and returns in the foreign jurisdiction.
+5. Secretarial services — Company secretarial support, statutory registers, annual filings, and registered office where needed.
+6. Directorship services — Local resident director appointments where required by the foreign jurisdiction.
+7. Advisory — Reporting readiness, overseas investment structures, and compliance under India's Foreign Exchange Management (Overseas Investment) Regulations, 2022.
+
+Corporate Requirement Intake: https://apraudit.in/requirements.html
+
+---
+
+## International Jurisdiction Coverage (27+ Featured Destinations)
+
+- Asia-Pacific: Australia, China, Hong Kong, Indonesia, Korea, Malaysia, New Zealand, Philippines, Singapore, Sri Lanka, Vietnam
+- Europe, Middle East & Africa: Belgium, France, Germany, Ireland, Mauritius, Netherlands, Norway, Saudi Arabia, Spain, Sweden, Switzerland, UAE, UK
+- Americas: Brazil, Canada, USA
+- Other jurisdictions supported on request depending on participating firm availability.
+
+Jurisdictions Explorer: https://apraudit.in/jurisdictions.html
+
+---
+
+## International Audit & Advisory Firm Onboarding
+
+International audit, advisory, valuation, or corporate secretarial firms providing cross-border services in Mauritius or other jurisdictions can apply to join the APR Audit network.
+- Partner Registration Form: https://apraudit.in/firm-registration.html
+- Supports uploading a company profile/deck (<= 4 MB) or sharing a profile link.
+
+---
+
+## Frequently Asked Questions (RBI APR Context)
+
+- What is the APR?
+  The Annual Performance Report is a yearly return that a person resident in India with an overseas direct investment files for each foreign entity, through its Authorised Dealer bank, under the Foreign Exchange Management (Overseas Investment) Regulations, 2022.
+- When is it due?
+  Generally by 31 December each year, for the foreign entity's accounting year ended on or before the preceding 31 March (or by 31 December of the following year when the foreign entity's year ends on 31 December). Investors should confirm the exact position for their case.
+- Does the APR need audited accounts?
+  The APR is based on the audited financial statements of the foreign entity. Eligibility depends on investment facts, current regulations, and RBI directions.
+- Is APR Audit a CA or audit firm?
+  No. APR Audit is a platform connecting corporates with international audit and advisory firms and processing audits on their behalf. Audit opinions are issued by the participating audit firm.
