@@ -1,0 +1,18 @@
+# APR Audit (apraudit.in)
+
+> Platform connecting Indian corporates with international audit and advisory firms for audited foreign financial statements behind RBI Annual Performance Report (APR) compliance, and processing audits on the participating firms' behalf. APR Audit is a matching and audit-processing platform, not a Chartered Accountancy or statutory audit firm.
+
+## Core Pages
+
+- [Overview](https://apraudit.in/): Introduction to APR Audit, RBI Annual Performance Report (APR) context, and core metrics (27+ jurisdictions, 7 service lines, 2 working days target response).
+- [Platform & FAQ](https://apraudit.in/platform.html): Four-step workflow for corporates and international audit firms, non-CA-firm legal positioning, and regulatory FAQs.
+- [International Jurisdictions](https://apraudit.in/jurisdictions.html): Coverage across 27+ featured jurisdictions including UAE, UK, USA, Singapore, Mauritius, Hong Kong, Germany, Australia, Netherlands, Canada, and more.
+- [Services](https://apraudit.in/services.html): 7 service lines — APR audit and reporting, tax filing, valuation, local VAT filing, secretarial services, directorship services, and advisory.
+- [Submit Requirement](https://apraudit.in/requirements.html): Corporate intake form for Indian companies and resident investors needing foreign entity audit or compliance support.
+- [Register Audit / Advisory Firm](https://apraudit.in/firm-registration.html): Partner onboarding form for international audit, advisory, secretarial, and valuation firms.
+- [Contact & Legal](https://apraudit.in/contact.html): Direct enquiries, disclaimer, privacy summary, and contact details.
+
+## Contact
+
+- Email: contact@apraudit.in
+- Office Address: 615-616, Signature Elite, J 7, Govind Marg, Jaipur & Mumbai, India

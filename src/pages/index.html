@@ -20,7 +20,16 @@
       content="index, follow, max-image-preview:large, max-snippet:-1, max-video-preview:-1"
     />
     <link rel="canonical" href="https://apraudit.in/" />
+    <meta name="author" content="APR Audit" />
+    <meta name="application-name" content="APR Audit" />
     <link rel="icon" href="/favicon.svg" type="image/svg+xml" />
+    <link rel="icon" type="image/png" sizes="48x48" href="/icon-48.png" />
+    <link rel="icon" type="image/png" sizes="192x192" href="/icon-192.png" />
+    <link rel="apple-touch-icon" sizes="180x180" href="/apple-touch-icon.png" />
+    <link rel="manifest" href="/site.webmanifest" />
+    <link rel="alternate" hreflang="en-IN" href="https://apraudit.in/" />
+    <link rel="alternate" hreflang="en" href="https://apraudit.in/" />
+    <link rel="alternate" hreflang="x-default" href="https://apraudit.in/" />
     <meta property="og:site_name" content="APR Audit" />
     <meta property="og:locale" content="en_IN" />
     <meta property="og:title" content="APR Audit | Audit matching and advisory for overseas investment reporting" />
@@ -62,17 +71,30 @@
             "@id": "https://apraudit.in/#organization",
             "name": "APR Audit",
             "url": "https://apraudit.in/",
-            "logo": "https://apraudit.in/favicon.svg",
+            "logo": {
+              "@type": "ImageObject",
+              "url": "https://apraudit.in/icon-512.png",
+              "width": 512,
+              "height": 512
+            },
             "image": "https://apraudit.in/og-image.png",
             "description": "APR Audit connects Indian corporates with international audit and advisory firms for audited foreign financial statements behind RBI Annual Performance Report (APR) compliance, and processes the audit on the firms' behalf.",
             "email": "contact@apraudit.in",
-            "address": {
-              "@type": "PostalAddress",
-              "streetAddress": "615-616, Signature Elite, J 7, Govind Marg",
-              "addressLocality": "Jaipur",
-              "addressRegion": "Rajasthan",
-              "addressCountry": "IN"
-            },
+            "address": [
+              {
+                "@type": "PostalAddress",
+                "streetAddress": "615-616, Signature Elite, J 7, Govind Marg",
+                "addressLocality": "Jaipur",
+                "addressRegion": "Rajasthan",
+                "addressCountry": "IN"
+              },
+              {
+                "@type": "PostalAddress",
+                "addressLocality": "Mumbai",
+                "addressRegion": "Maharashtra",
+                "addressCountry": "IN"
+              }
+            ],
             "contactPoint": {
               "@type": "ContactPoint",
               "contactType": "customer service",
