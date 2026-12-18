@@ -8,7 +8,7 @@
 ## 1. Project Overview
 - **Name:** APR Audit (`APR.Audit`)
 - **Domain:** `https://apraudit.in/` (Live with `www.apraudit.in` redirecting to apex)
-- **Primary Contact:** `contact@apraudit.in` | `615-616, Signature Elite, J 7, Govind Marg, Jaipur` (Contact box also references Mumbai, India)
+- **Primary Contact:** `contact@apraudit.in` | `615-616, Signature Elite, J 7, Govind Marg, Jaipur` & `Mumbai, India`
 - **Tagline:** *Audited foreign financials, matched to the right audit firm.*
 - **Meaning of "APR Audit":**
   - **A** — Advising (guidance on overseas investment reporting, timelines, and audit information needs)

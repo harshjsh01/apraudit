@@ -6,11 +6,11 @@
 
 ## Remaining Action Items
 - [ ] Submit `https://apraudit.in/sitemap.xml` in Google Search Console and Bing Webmaster Tools and request indexing for all 7 URLs.
-- [ ] Confirm `2 Working Days` target response SLA copy and whether `Mumbai, India` in Contact should align with the Jaipur address (`615-616, Signature Elite, J 7, Govind Marg, Jaipur`) or display a separate CIN/LLPIN.
+- [ ] Confirm `2 Working Days` target response SLA copy and add an operating legal entity name / CIN / LLPIN in the footer later if desired.
 - [ ] Add GoDaddy Webmail inbox rules filtering `[APR-FIRM]` → **`Firm Registrations`**, `[Multi-Service]` → **`Multi-Service`**, then `[Auditing]`, `[Accounting]`, `[Secretarial]`, `[Advisory]`, and `[Others]` into matching team folders.
 
 ## Completed Infrastructure & Engineering Milestones
-- [x] Replaced footer legal placeholder across all 7 HTML pages with `615-616, Signature Elite, J 7, Govind Marg, Jaipur` and implemented full technical SEO (`public/og-image.png`, Open Graph + Twitter Card tags, `Organization`/`WebSite`/`BreadcrumbList`/`FAQPage`/`OfferCatalog`/`ContactPage` JSON-LD structured data, and enriched `sitemap.xml`).
+- [x] Removed the footer placeholder across all 7 HTML pages, placed `615-616, Signature Elite, J 7, Govind Marg, Jaipur` alongside `Mumbai, India` under Contact (`<footer>` + `contact.html`), and implemented full technical SEO (`public/og-image.png`, Open Graph + Twitter Card tags, `Organization`/`WebSite`/`BreadcrumbList`/`FAQPage`/`OfferCatalog`/`ContactPage` JSON-LD structured data, and enriched `sitemap.xml`).
 - [x] Configured live mail delivery on Vercel (`contact@apraudit.in`) alongside Runtime Cache IP/email rate limiting (`HTTP 429`), origin validation, and `[Multi-Service]` triage tagging.
 - [x] Provisioned Vercel Vite deployment (`https://apraudit.in/` + `www.apraudit.in`) with valid SSL and custom domains verified.
 - [x] Configured GoDaddy DNS (`@` `A`, `www` `CNAME`, `MX`, `SPF`) with `contact@apraudit.in` active on GoDaddy Professional Email.

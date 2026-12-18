@@ -8,13 +8,12 @@ This document tracks unresolved placeholders, UX limitations, and technical debt
 
 ## 1. Pre-Launch Content & Client Confirmation Items
 
-- [x] **Office Street Address Added in Footer Across All 7 HTML Pages**
-  - **Locations:** All 7 HTML pages inside `src/pages/`:
-    - `index.html`, `platform.html`, `jurisdictions.html`, `services.html`, `requirements.html`, `firm-registration.html`, `contact.html`
-  - **Resolved Text:** Replaced `[Legal entity name and registration details to be inserted here]` with `615-616, Signature Elite, J 7, Govind Marg, Jaipur` (and added matching `PostalAddress` JSON-LD in `index.html` and `contact.html`).
+- [x] **Jaipur Office Address Added Under Contact & Placeholder Removed Across All 7 Pages**
+  - **Locations:** All 7 HTML footers (`<h4>Contact</h4>`) plus `.contactbox` on `src/pages/contact.html`.
+  - **Details:** Removed the temporary `[Legal entity name and registration details to be inserted here]` line from the footer left column and placed `615-616, Signature Elite, J 7, Govind Marg, Jaipur` alongside `Mumbai, India` under Contact (matching `PostalAddress` JSON-LD in `index.html` and `contact.html`).
 
-- [ ] **Client Confirmation of Operational Claims & Optional Legal Registration Number**
-  - **Items:** Confirm operational response target (`2 Working Days` / `"We aim to reply within two working days"`), whether `Mumbai, India` under Contact should be reconciled with the Jaipur office address (`615-616, Signature Elite, J 7, Govind Marg, Jaipur`), and whether an incorporated entity CIN/LLPIN number should also appear in the footer.
+- [ ] **Client Confirmation of Operational Claims & Optional Legal Entity Line**
+  - **Items:** Confirm operational response target (`2 Working Days` / `"We aim to reply within two working days"`) and add an incorporated legal entity / CIN / LLPIN line under the footer's `APR Audit` column later if required.
 
 ---
 

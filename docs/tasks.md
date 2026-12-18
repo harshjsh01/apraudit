@@ -24,7 +24,7 @@
 - [x] **TASK-156:** Configure GoDaddy DNS (`@` `A`, `www` `CNAME`, `MX`, `SPF`), verify SSL/custom domains on Vercel (`misconfigured: false`), and switch Vercel project to Vite (`dist/`).
 - [x] **TASK-157:** Render full-viewport auto-rotating 20,312-dot Natural Earth Three.js Earth backdrop (`#apr-bg-globe`) with system Light/Dark detection, Sun/Moon `#theme-toggle`, Light-mode `--hero-halo` contrast improvements, and reduced-motion gentle rotation.
 - [x] **TASK-158:** Bundle 27 official 4:3 SVG country flags (`flag-icons` + `src/data/countryFlags.ts`) on `jurisdictions.html` pills and `requirements.html` jurisdiction checkboxes, and sync documentation (`README.md`, `AGENTS.md`, `docs/*`).
-- [x] **TASK-159:** Replace `[Legal entity name and registration details to be inserted here]` across all 7 HTML footers with `615-616, Signature Elite, J 7, Govind Marg, Jaipur` and implement Technical/Search Engine SEO (`og-image.png`, Open Graph + Twitter Cards, `Organization`/`WebSite`/`BreadcrumbList`/`FAQPage`/`OfferCatalog`/`ContactPage` JSON-LD, light/dark `theme-color`, and enriched `sitemap.xml`).
+- [x] **TASK-159:** Remove footer legal-entity placeholder across all 7 HTML pages, place `615-616, Signature Elite, J 7, Govind Marg, Jaipur` alongside `Mumbai, India` under Contact (`<footer>` & `contact.html`), and implement Technical/Search Engine SEO (`og-image.png`, Open Graph + Twitter Cards, `Organization`/`WebSite`/`BreadcrumbList`/`FAQPage`/`OfferCatalog`/`ContactPage` JSON-LD, light/dark `theme-color`, and enriched `sitemap.xml`).
 
 ---
 
